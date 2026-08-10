@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANTE - Painel do Administrador</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- DataTables CSS Bootstrap 5 Integration -->
+    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --card-bg: #1f2937;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+        }
+
+        body.light-mode {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --card-bg: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .admin-card, .login-card, .card, .form-control, .form-select, .modal-content, .btn-theme-toggle {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(17, 24, 39, 0.6);
+            border: 1px solid var(--accent-blue, #3b82f6);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1050;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-theme-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 12px var(--accent-blue, #3b82f6);
+        }
+
+        body.light-mode .btn-theme-toggle {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-color: var(--accent-blue);
+        }
+
+        body.light-mode .btn-theme-toggle:hover {
+            box-shadow: 0 0 12px var(--accent-blue);
+        }
+
+        /* login style */
+        .login-container {
+            max-width: 420px;
+            margin: 10% auto;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            padding: 40px 30px;
+        }
+
+        /* dashboard style */
+        .navbar-admin {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--text-secondary);
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 12px 20px;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--text-primary);
+            border-bottom-color: var(--border-color);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--accent-blue);
+            background-color: transparent;
+            border: none;
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        /* Estilização para as Tabelas DataTables */
+        .table {
+            color: var(--text-primary) !important;
+        }
+
+        .table > :not(caption) > * > * {
+            background-color: transparent !important;
+            color: var(--text-primary) !important;
+            border-bottom-color: var(--border-color) !important;
+        }
+
+        .page-link {
+            background-color: var(--card-bg) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .page-link:hover {
+            background-color: var(--border-color) !important;
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--accent-blue) !important;
+            border-color: var(--accent-blue) !important;
+        }
+
+        .dataTables_filter input {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+            border-radius: 6px;
+            padding: 6px 12px;
+        }
+
+        .dataTables_length select {
+            background-color: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+            border-radius: 6px;
+        }
+
+        .form-control, .form-select {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--card-bg);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-header, .modal-footer {
+            border-color: var(--border-color);
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle" class="btn-theme-toggle" aria-label="Alternar tema">🌙</button>
+
+    {% if not session.get('admin_logged_in') %}
+    <!-- CANVAS DE EFEITO HOLOGRÁFICO DE GRADE ISO -->
+    <canvas id="login-iso-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none;"></canvas>
+    
+    <!-- FORMULÁRIO DE LOGIN ADMINISTRATIVO -->
+    <div class="container">
+        <div class="login-container">
+            <div class="login-card text-center">
+                <h2 class="mb-2 fw-bold">ANTE Admin</h2>
+                <p class="text-secondary mb-4">Insira suas credenciais de acesso</p>
+                <div id="login-alert" class="alert alert-danger d-none" role="alert"></div>
+                <form id="login-form">
+                    <div class="mb-3 text-start">
+                        <label for="usuario" class="form-label text-secondary">Usuário</label>
+                        <input type="text" class="form-control" id="usuario" required placeholder="admin">
+                    </div>
+                    <div class="mb-4 text-start">
+                        <label for="senha" class="form-label text-secondary">Senha</label>
+                        <input type="password" class="form-control" id="senha" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="background-color: var(--accent-blue);">
+                        Entrar no Painel
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const usuario = document.getElementById('usuario').value;
+            const senha = document.getElementById('senha').value;
+            const alertDiv = document.getElementById('login-alert');
+
+            fetch('/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario, senha })
+            })
+            .then(res => res.json().then(data => ({ status: res.status, body: data })))
+            .then(res => {
+                if (res.status === 200) {
+                    window.location.reload();
+                } else {
+                    alertDiv.textContent = res.body.erro || 'Falha ao autenticar.';
+                    alertDiv.classList.remove('d-none');
+                }
+            })
+            .catch(() => {
+                alertDiv.textContent = 'Erro ao conectar com o servidor.';
+                alertDiv.classList.remove('d-none');
+            });
+        });
+    </script>
+
+    <!-- Script de Animação de Grade Isometrica (IsoLevelWarp) -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('login-iso-canvas');
+            const container = document.body;
+            if (!canvas || !container) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            
+            const density = 40;
+            const speed = 0.8;
+            const color = "59, 130, 246"; // RGB do accent-blue
+            
+            let gridGap = density;
+            let rows = Math.ceil(height / gridGap) + 5;
+            let cols = Math.ceil(width / gridGap) + 5;
+            
+            const mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000 };
+            let time = 0;
+            let animationFrameId;
+
+            const resize = () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                rows = Math.ceil(height / gridGap) + 5;
+                cols = Math.ceil(width / gridGap) + 5;
+            };
+
+            const handleMouseMove = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.targetX = e.clientX - rect.left;
+                mouse.targetY = e.clientY - rect.top;
+            };
+
+            const handleMouseLeave = () => {
+                mouse.targetX = -1000;
+                mouse.targetY = -1000;
+            };
+
+            const smoothMix = (a, b, t) => a + (b - a) * t;
+
+            const draw = () => {
+                ctx.clearRect(0, 0, width, height);
+                
+                mouse.x = smoothMix(mouse.x, mouse.targetX, 0.1);
+                mouse.y = smoothMix(mouse.y, mouse.targetY, 0.1);
+                time += 0.01 * speed;
+
+                ctx.beginPath();
+                
+                for (let y = 0; y <= rows; y++) {
+                    let isFirst = true;
+
+                    for (let x = 0; x <= cols; x++) {
+                        const baseX = (x * gridGap) - (gridGap * 2);
+                        const baseY = (y * gridGap) - (gridGap * 2);
+
+                        const wave = Math.sin(x * 0.2 + time) * Math.cos(y * 0.2 + time) * 15;
+                        
+                        const dx = baseX - mouse.x;
+                        const dy = baseY - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = 300;
+                        
+                        const force = Math.max(0, (maxDist - dist) / maxDist);
+                        const interactionY = -(force * force) * 80;
+
+                        const finalX = baseX;
+                        const finalY = baseY + wave + interactionY;
+
+                        if (isFirst) {
+                            ctx.moveTo(finalX, finalY);
+                            isFirst = false;
+                        } else {
+                            ctx.lineTo(finalX, finalY);
+                        }
+                    }
+                }
+
+                const gradient = ctx.createLinearGradient(0, 0, width, height);
+                gradient.addColorStop(0, `rgba(${color}, 0)`);
+                gradient.addColorStop(0.5, `rgba(${color}, 0.2)`);
+                gradient.addColorStop(1, `rgba(${color}, 0)`);
+
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                animationFrameId = requestAnimationFrame(draw);
+            };
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseleave', handleMouseLeave);
+            
+            resize();
+            draw();
+        })();
+    </script>
+
+    {% else %}
+    <!-- PAINEL ADMINISTRATIVO COMPLETO -->
+    <nav class="navbar navbar-expand-lg navbar-admin navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="#">🚐 ANTE - Central Administrativa</a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="text-secondary d-none d-sm-inline">Logado como: <strong>{{ session.get('usuario') }}</strong></span>
+                <button id="btn-logout" class="btn btn-outline-danger btn-sm">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-12">
+                <div class="admin-card">
+                    <!-- Abas de Navegação -->
+                    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="motoristas-tab" data-bs-toggle="tab" data-bs-target="#motoristas-panel" type="button" role="tab">
+                                Motoristas
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="responsaveis-tab" data-bs-toggle="tab" data-bs-target="#responsaveis-panel" type="button" role="tab">
+                                Responsáveis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="vinculos-tab" data-bs-toggle="tab" data-bs-target="#vinculos-panel" type="button" role="tab">
+                                Vínculos do Sistema
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pendentes-tab" data-bs-toggle="tab" data-bs-target="#pendentes-panel" type="button" role="tab">
+                                Vínculos Pendentes
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="alunos-tab" data-bs-toggle="tab" data-bs-target="#alunos-panel" type="button" role="tab">
+                                Alunos
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Conteúdo das Abas -->
+                    <div class="tab-content" id="adminTabsContent">
+                        
+                        <!-- Painel Motoristas -->
+                        <div class="tab-pane fade show active" id="motoristas-panel" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Gestão de Motoristas</h4>
+                                <button class="btn btn-success btn-sm" onclick="abrirModalMotorista()">+ Novo Motorista</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover w-100" id="tabela-motoristas">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nome</th>
+                                            <th>E-mail</th>
+                                            <th>Telefone</th>
+                                            <th>Placa da Van</th>
+                                            <th>Passageiros na Van / Contatos dos Pais</th>
+                                            <th>Status</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lista-motoristas-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Painel Responsáveis -->
+                        <div class="tab-pane fade" id="responsaveis-panel" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4>Gestão de Responsáveis</h4>
+                                <button class="btn btn-success btn-sm" onclick="abrirModalResponsavel()">+ Novo Responsável</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover w-100" id="tabela-responsaveis">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nome</th>
+                                            <th>E-mail</th>
+                                            <th>Alunos Sob Responsabilidade</th>
+                                            <th>Motorista Escolhido</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lista-responsaveis-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Painel Vínculos -->
+                        <div class="tab-pane fade" id="vinculos-panel" role="tabpanel">
+                            <h4 class="mb-3">Autorizações e Vínculos de Transporte</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover w-100" id="tabela-vinculos">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Aluno</th>
+                                            <th>Motorista</th>
+                                            <th>Status</th>
+                                            <th>Token de Validação</th>
+                                            <th>Data Solicitação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lista-vinculos-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Painel Vínculos Pendentes -->
+                        <div class="tab-pane fade" id="pendentes-panel" role="tabpanel">
+                            <h4 class="mb-3">Vínculos de Transporte Pendentes</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover w-100" id="tabela-pendentes">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Aluno</th>
+                                            <th>Motorista</th>
+                                            <th>Status</th>
+                                            <th>Token de Validação</th>
+                                            <th>Data Solicitação</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lista-pendentes-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Painel Alunos -->
+                        <div class="tab-pane fade" id="alunos-panel" role="tabpanel">
+                            <h4 class="mb-3">Gestão de Alunos</h4>
+                            <div class="table-responsive">
+                                <table class="table table-hover w-100" id="tabela-alunos">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nome</th>
+                                            <th>Escola</th>
+                                            <th>Responsável</th>
+                                            <th>Motorista Atual</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lista-alunos-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MOTORISTA (Criação/Edição) -->
+    <div class="modal fade" id="modal-motorista" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-motorista-titulo">Adicionar Motorista</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="form-motorista">
+                    <input type="hidden" id="moto-id">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="moto-nome" class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="moto-nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="moto-email" class="form-label">E-mail (Único)</label>
+                            <input type="email" class="form-control" id="moto-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="moto-telefone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="moto-telefone" required placeholder="(11) 99999-9999">
+                        </div>
+                        <div class="mb-3">
+                            <label for="moto-status" class="form-label">Status do Cadastro</label>
+                            <select class="form-select" id="moto-status">
+                                <option value="ativo">Ativo</option>
+                                <option value="inativo">Inativo</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="moto-placa" class="form-label">Placa da Van</label>
+                            <input type="text" class="form-control" id="moto-placa" placeholder="Ex: ABC-1234">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RESPONSÁVEL (Criação/Edição) -->
+    <div class="modal fade" id="modal-responsavel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-responsavel-titulo">Adicionar Responsável</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="form-responsavel">
+                    <input type="hidden" id="resp-id">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="resp-nome" class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="resp-nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="resp-email" class="form-label">E-mail (Único)</label>
+                            <input type="email" class="form-control" id="resp-email" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ROTEIRO DO MOTORISTA -->
+    <div class="modal fade" id="modal-roteiro" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-roteiro-titulo">Roteiro do Motorista</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-secondary mb-3">Estes são os pontos sequenciais que a van irá percorrer na simulação e no geofencing:</p>
+                    <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ponto/Parada</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roteiro-pontos-body">
+                                <tr>
+                                    <td colspan="4" class="text-center text-secondary">Carregando roteiro...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts Bootstrap, JQuery e DataTables -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // Configuração AJAX do botão de Logout
+        document.getElementById('btn-logout').addEventListener('click', function() {
+            fetch('/admin/logout', { method: 'POST' }).then(() => window.location.reload());
+        });
+
+        // Tabelas globais DataTables para controle de destruição/recriação
+        let dtMotoristas = null;
+        let dtResponsaveis = null;
+        let dtVinculos = null;
+        let dtPendentes = null;
+        let dtAlunos = null;
+
+        // --- MOTORISTAS ---
+        function carregarMotoristas() {
+            fetch('/admin/api/motoristas')
+                .then(res => res.json())
+                .then(data => {
+                    if (dtMotoristas) dtMotoristas.destroy();
+                    const tbody = document.getElementById('lista-motoristas-body');
+                    tbody.innerHTML = '';
+                    
+                    data.forEach(m => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${m.id}</td>
+                                <td>${m.nome}</td>
+                                <td>${m.email}</td>
+                                <td>${m.telefone}</td>
+                                <td><code>${m.placa_van || 'Sem Placa'}</code></td>
+                                <td><small class="text-secondary">${m.passageiros || 'Nenhum'}</small></td>
+                                <td><span class="badge ${m.status_cadastro === 'ativo' ? 'bg-success' : 'bg-danger'}">${m.status_cadastro}</span></td>
+                                <td>
+                                    <button class="btn btn-info btn-sm py-0 px-2 me-1 text-white" onclick="verRota(${m.id}, '${m.nome}')">Roteiro</button>
+                                    <button class="btn btn-warning btn-sm py-0 px-2 me-1" onclick="editarMotorista(${m.id}, '${m.nome}', '${m.email}', '${m.telefone}', '${m.status_cadastro}', '${m.placa_van || ''}')">Editar</button>
+                                    <button class="btn btn-danger btn-sm py-0 px-2" onclick="deletarMotorista(${m.id})">Deletar</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    dtMotoristas = $('#tabela-motoristas').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' }
+                    });
+                });
+        }
+
+        const modalMotorista = new bootstrap.Modal(document.getElementById('modal-motorista'));
+
+        function abrirModalMotorista() {
+            document.getElementById('moto-id').value = '';
+            document.getElementById('moto-nome').value = '';
+            document.getElementById('moto-email').value = '';
+            document.getElementById('moto-telefone').value = '';
+            document.getElementById('moto-status').value = 'ativo';
+            document.getElementById('moto-placa').value = '';
+            document.getElementById('modal-motorista-titulo').textContent = 'Adicionar Motorista';
+            modalMotorista.show();
+        }
+
+        function editarMotorista(id, nome, email, telefone, status, placa) {
+            document.getElementById('moto-id').value = id;
+            document.getElementById('moto-nome').value = nome;
+            document.getElementById('moto-email').value = email;
+            document.getElementById('moto-telefone').value = telefone;
+            document.getElementById('moto-status').value = status;
+            document.getElementById('moto-placa').value = placa || '';
+            document.getElementById('modal-motorista-titulo').textContent = 'Editar Motorista';
+            modalMotorista.show();
+        }
+
+        document.getElementById('form-motorista').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('moto-id').value;
+            const payload = {
+                nome: document.getElementById('moto-nome').value,
+                email: document.getElementById('moto-email').value,
+                telefone: document.getElementById('moto-telefone').value,
+                status_cadastro: document.getElementById('moto-status').value,
+                placa_van: document.getElementById('moto-placa').value
+            };
+
+            const url = id ? `/admin/api/motoristas/${id}` : '/admin/api/motoristas';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    modalMotorista.hide();
+                    carregarMotoristas();
+                } else {
+                    alert('Ocorreu um erro ao salvar o motorista.');
+                }
+            });
+        });
+
+        function deletarMotorista(id) {
+            if (confirm('Tem certeza que deseja deletar este motorista? Esta ação é irreversível e removerá vínculos associados.')) {
+                fetch(`/admin/api/motoristas/${id}`, { method: 'DELETE' })
+                    .then(res => {
+                        if (res.ok) carregarMotoristas();
+                        else alert('Erro ao deletar motorista.');
+                    });
+            }
+        }
+
+        // --- RESPONSÁVEIS ---
+        function carregarResponsaveis() {
+            fetch('/admin/api/responsaveis')
+                .then(res => res.json())
+                .then(data => {
+                    if (dtResponsaveis) dtResponsaveis.destroy();
+                    const tbody = document.getElementById('lista-responsaveis-body');
+                    tbody.innerHTML = '';
+                    
+                    data.forEach(r => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${r.id}</td>
+                                <td>${r.nome}</td>
+                                <td>${r.email}</td>
+                                <td><span class="badge bg-secondary">${r.criancas_atreladas || 'Nenhum'}</span></td>
+                                <td><span class="badge bg-info text-dark">${r.motoristas_escolhidos || 'Não associado'}</span></td>
+                                <td>
+                                    <button class="btn btn-warning btn-sm py-0 px-2 me-1" onclick="editarResponsavel(${r.id}, '${r.nome}', '${r.email}')">Editar</button>
+                                    <button class="btn btn-danger btn-sm py-0 px-2" onclick="deletarResponsavel(${r.id})">Deletar</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    dtResponsaveis = $('#tabela-responsaveis').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' }
+                    });
+                });
+        }
+
+        const modalResponsavel = new bootstrap.Modal(document.getElementById('modal-responsavel'));
+
+        function abrirModalResponsavel() {
+            document.getElementById('resp-id').value = '';
+            document.getElementById('resp-nome').value = '';
+            document.getElementById('resp-email').value = '';
+            document.getElementById('modal-responsavel-titulo').textContent = 'Adicionar Responsável';
+            modalResponsavel.show();
+        }
+
+        function editarResponsavel(id, nome, email) {
+            document.getElementById('resp-id').value = id;
+            document.getElementById('resp-nome').value = nome;
+            document.getElementById('resp-email').value = email;
+            document.getElementById('modal-responsavel-titulo').textContent = 'Editar Responsável';
+            modalResponsavel.show();
+        }
+
+        document.getElementById('form-responsavel').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('resp-id').value;
+            const payload = {
+                nome: document.getElementById('resp-nome').value,
+                email: document.getElementById('resp-email').value
+            };
+
+            const url = id ? `/admin/api/responsaveis/${id}` : '/admin/api/responsaveis';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) {
+                    modalResponsavel.hide();
+                    carregarResponsaveis();
+                } else {
+                    alert('Erro ao salvar responsável.');
+                }
+            });
+        });
+
+        function deletarResponsavel(id) {
+            if (confirm('Deseja realmente deletar este responsável? Isso removerá seus canais de comunicação.')) {
+                fetch(`/admin/api/responsaveis/${id}`, { method: 'DELETE' })
+                    .then(res => {
+                        if (res.ok) carregarResponsaveis();
+                        else alert('Erro ao deletar.');
+                    });
+            }
+        }
+
+        // --- VÍNCULOS ---
+        function carregarVinculos() {
+            fetch('/admin/api/vinculos')
+                .then(res => res.json())
+                .then(data => {
+                    if (dtVinculos) dtVinculos.destroy();
+                    const tbody = document.getElementById('lista-vinculos-body');
+                    tbody.innerHTML = '';
+                    
+                    data.forEach(v => {
+                        let statusColor = 'bg-warning';
+                        if (v.status_vinculo === 'confirmado') statusColor = 'bg-success';
+                        if (v.status_vinculo === 'rejeitado') statusColor = 'bg-danger';
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${v.id}</td>
+                                <td>${v.nome_aluno}</td>
+                                <td>${v.nome_motorista}</td>
+                                <td><span class="badge ${statusColor}">${v.status_vinculo}</span></td>
+                                <td><code>${v.token_validacao}</code></td>
+                                <td>${v.data_solicitacao}</td>
+                            </tr>
+                        `;
+                    });
+                    dtVinculos = $('#tabela-vinculos').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' },
+                        order: [[0, "desc"]]
+                    });
+                });
+        }
+
+        const modalRoteiro = new bootstrap.Modal(document.getElementById('modal-roteiro'));
+
+        function verRota(id, nome) {
+            document.getElementById('modal-roteiro-titulo').textContent = `Roteiro de ${nome}`;
+            const tbody = document.getElementById('roteiro-pontos-body');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-secondary">Carregando roteiro...</td></tr>';
+            modalRoteiro.show();
+
+            fetch(`/admin/api/motoristas/${id}/rota`)
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = '';
+                    if (data.erro) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Erro: ${data.erro}</td></tr>`;
+                        return;
+                    }
+                    if (data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-secondary">Nenhum ponto de rota calculado para este motorista.</td></tr>`;
+                        return;
+                    }
+                    data.forEach((p, index) => {
+                        const label = p.label || `Ponto de Conexão ${index + 1}`;
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${index + 1}</strong></td>
+                                <td>${label}</td>
+                                <td><code>${p.latitude.toFixed(6)}</code></td>
+                                <td><code>${p.longitude.toFixed(6)}</code></td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Erro ao conectar com o servidor.</td></tr>`;
+                    console.error(err);
+                });
+        }
+
+        // --- VÍNCULOS PENDENTES ---
+        function carregarPendentes() {
+            fetch('/admin/api/vinculos')
+                .then(res => res.json())
+                .then(data => {
+                    if (dtPendentes) dtPendentes.destroy();
+                    const tbody = document.getElementById('lista-pendentes-body');
+                    tbody.innerHTML = '';
+                    
+                    // Filtrar apenas os solicitados
+                    const pendentes = data.filter(v => v.status_vinculo === 'solicitado');
+                    
+                    if (pendentes.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-secondary">Nenhum vínculo pendente no momento.</td></tr>';
+                    } else {
+                        pendentes.forEach(v => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td>${v.id}</td>
+                                    <td>${v.nome_aluno}</td>
+                                    <td>${v.nome_motorista}</td>
+                                    <td><span class="badge bg-warning">${v.status_vinculo}</span></td>
+                                    <td><code>${v.token_validacao}</code></td>
+                                    <td>${v.data_solicitacao}</td>
+                                    <td>
+                                        <button class="btn btn-success btn-sm py-0 px-2 me-1 fw-bold" onclick="aceitarVinculo(${v.id})">Aceitar</button>
+                                        <button class="btn btn-danger btn-sm py-0 px-2 fw-bold" onclick="recusarVinculo(${v.id})">Recusar</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    dtPendentes = $('#tabela-pendentes').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' },
+                        order: [[0, "desc"]]
+                    });
+                })
+                .catch(err => {
+                    console.error('Erro ao carregar pendentes:', err);
+                });
+        }
+
+        function aceitarVinculo(id) {
+            if (confirm('Deseja realmente APROVAR este vínculo? O aluno será associado a este motorista.')) {
+                fetch(`/admin/api/vinculos/${id}/aceitar`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'sucesso') {
+                            carregarPendentes();
+                        } else {
+                            alert('Erro ao aceitar vínculo: ' + (data.erro || 'Desconhecido'));
+                        }
+                    });
+            }
+        }
+
+        function recusarVinculo(id) {
+            if (confirm('Deseja realmente REJEITAR este vínculo?')) {
+                fetch(`/admin/api/vinculos/${id}/recusar`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'sucesso') {
+                            carregarPendentes();
+                        } else {
+                            alert('Erro ao recusar vínculo: ' + (data.erro || 'Desconhecido'));
+                        }
+                    });
+            }
+        }
+
+        // --- ALUNOS ---
+        function carregarAlunos() {
+            fetch('/admin/api/alunos')
+                .then(res => res.json())
+                .then(data => {
+                    if (dtAlunos) dtAlunos.destroy();
+                    const tbody = document.getElementById('lista-alunos-body');
+                    tbody.innerHTML = '';
+                    
+                    data.forEach(a => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${a.id}</td>
+                                <td>${a.nome}</td>
+                                <td>${a.escola}</td>
+                                <td>${a.nome_responsavel || '<span class="text-danger">Sem responsável</span>'}</td>
+                                <td>${a.nome_motorista || '<span class="text-secondary">Não associado</span>'}</td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm py-0 px-2 fw-bold" onclick="deletarAluno(${a.id}, '${a.nome}')">Deletar</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    dtAlunos = $('#tabela-alunos').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/pt-BR.json' }
+                    });
+                })
+                .catch(err => {
+                    console.error('Erro ao carregar alunos:', err);
+                });
+        }
+
+        function deletarAluno(id, nome) {
+            if (confirm(`Tem certeza absoluta de que deseja DELETAR o aluno "${nome}"? Esta ação removerá permanentemente o aluno e todos os seus vínculos de transporte.`)) {
+                fetch(`/admin/api/alunos/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'sucesso') {
+                            carregarAlunos();
+                        } else {
+                            alert('Erro ao deletar aluno: ' + (data.erro || 'Desconhecido'));
+                        }
+                    });
+            }
+        }
+
+        // Carregamento inicial de dados
+        carregarMotoristas();
+
+        // Recarrega as listagens ao trocar de abas
+        document.getElementById('motoristas-tab').addEventListener('click', carregarMotoristas);
+        document.getElementById('responsaveis-tab').addEventListener('click', carregarResponsaveis);
+        document.getElementById('vinculos-tab').addEventListener('click', carregarVinculos);
+        document.getElementById('pendentes-tab').addEventListener('click', carregarPendentes);
+        document.getElementById('alunos-tab').addEventListener('click', carregarAlunos);
+    </script>
+    {% endif %}
+
+    <!-- CONTROLE DE TEMA CLARO / ESCURO GLOBAL -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function aplicarTema(tema) {
+            if (tema === 'light') {
+                document.body.classList.add('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '☀️';
+            } else {
+                document.body.classList.remove('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '🌙';
+            }
+        }
+
+        const temaSalvo = localStorage.getItem('theme') || 'dark';
+        aplicarTema(temaSalvo);
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                const novoTema = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', novoTema);
+                aplicarTema(novoTema);
+            });
+        }
+    </script>
+</body>
+</html>

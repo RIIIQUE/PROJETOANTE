@@ -1,0 +1,6 @@
+{
+  "geofencing_ativo": true,
+  "telemetria_automatica": false,
+  "integracao_externa": true,
+  "ia_classificador_ativa": true
+}

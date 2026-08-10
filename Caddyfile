@@ -1,0 +1,11 @@
+# Configuração do Caddy para obter certificados SSL automáticos e fazer proxy
+
+# Domínio principal para o sistema Flask (Área do Responsável, Central, etc)
+ante.seu-dominio.com {
+    reverse_proxy backend:5000
+}
+
+# Subdomínio para o painel de orquestração do n8n
+n8n.seu-dominio.com {
+    reverse_proxy n8n:5678
+}

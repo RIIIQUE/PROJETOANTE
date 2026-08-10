@@ -1,0 +1,280 @@
+{
+  "name": "ANTE - O Regente Proativo (Escalas e Gestão IoT)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * 0"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "cron-sunday-18h",
+      "name": "Cron Domingo 18h"
+    },
+    {
+      "parameters": {
+        "url": "https://brasilapi.com.br/api/feriados/v1/2026",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        200,
+        240
+      ],
+      "id": "get-holiday-calendar",
+      "name": "BrasilAPI Feriados"
+    },
+    {
+      "parameters": {
+        "jsCode": "const feriados = items[0].json;\nconst hoje = new Date();\nconst fimDaSemana = new Date(hoje.getTime() + 7 * 24 * 60 * 60 * 1000);\n\n// Filtra feriados nos próximos 7 dias\nconst feriadosSemana = feriados.filter(f => {\n    const dataFeriado = new Date(f.date);\n    return dataFeriado >= hoje && dataFeriado <= fimDaSemana;\n});\n\nreturn [{ json: { tem_feriado: feriadosSemana.length > 0, feriados: feriadosSemana } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        240
+      ],
+      "id": "check-holiday-this-week",
+      "name": "Checar Feriados Semana"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.tem_feriado }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        600,
+        240
+      ],
+      "id": "if-has-holiday",
+      "name": "Tem Feriado?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "6465208194"
+            },
+            {
+              "name": "text",
+              "value": "=Detectamos feriado esta semana: {{ $json.feriados[0].name }}. Você irá operar na van escolar normalmente?"
+            },
+            {
+              "name": "reply_markup",
+              "value": "={{ { inline_keyboard: [ [ { text: \"Sim\", callback_data: \"operar_sim\" }, { text: \"Não\", callback_data: \"operar_nao\" } ] ] } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        820,
+        180
+      ],
+      "id": "telegram-ask-driver",
+      "name": "Perguntar Motorista"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        0,
+        480
+      ],
+      "id": "cron-start-shift",
+      "name": "Cron Início Escala (06h)"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        0,
+        640
+      ],
+      "id": "cron-end-shift",
+      "name": "Cron Término Escala (09h)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/motoristas/bloquear",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id_motorista",
+              "value": "1"
+            },
+            {
+              "name": "bloqueado",
+              "value": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        260,
+        480
+      ],
+      "id": "api-unlock-tracking",
+      "name": "Liberar Rastreamento"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/motoristas/bloquear",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id_motorista",
+              "value": "1"
+            },
+            {
+              "name": "bloqueado",
+              "value": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        260,
+        640
+      ],
+      "id": "api-lock-tracking",
+      "name": "Bloquear Rastreamento"
+    }
+  ],
+  "connections": {
+    "Cron Domingo 18h": {
+      "main": [
+        [
+          {
+            "node": "BrasilAPI Feriados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BrasilAPI Feriados": {
+      "main": [
+        [
+          {
+            "node": "Checar Feriados Semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checar Feriados Semana": {
+      "main": [
+        [
+          {
+            "node": "Tem Feriado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Feriado?": {
+      "main": [
+        [
+          {
+            "node": "Perguntar Motorista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cron Início Escala (06h)": {
+      "main": [
+        [
+          {
+            "node": "Liberar Rastreamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cron Término Escala (09h)": {
+      "main": [
+        [
+          {
+            "node": "Bloquear Rastreamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "f7d6e5c4-b3a2-4d9c-8e7f-6a5b4c3d2e1f"
+}

@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANTE - Área do Responsável</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --card-bg: #1f2937;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+        }
+
+        body.light-mode {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --card-bg: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .parent-card, .card, .form-control, .modal-content, .btn-theme-toggle, .login-card {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(17, 24, 39, 0.6);
+            border: 1px solid var(--accent-yellow, #f59e0b);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1050;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-theme-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 12px var(--accent-yellow, #f59e0b);
+        }
+
+        body.light-mode .btn-theme-toggle {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-color: var(--accent-blue);
+        }
+
+        body.light-mode .btn-theme-toggle:hover {
+            box-shadow: 0 0 12px var(--accent-blue);
+        }
+
+        /* login style */
+        .login-container {
+            max-width: 420px;
+            margin: 10% auto;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            padding: 40px 30px;
+        }
+
+        /* dashboard style */
+        .navbar-parent {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .parent-card {
+            position: relative;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Spotlight hover overlay */
+        .parent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                800px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+                rgba(59, 130, 246, 0.08),
+                transparent 40%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Elevate card contents above overlays */
+        .parent-card > * {
+            position: relative;
+            z-index: 3;
+        }
+
+        /* SVG Animated Border Tracing */
+        .animated-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .animated-border rect {
+            width: 100%;
+            height: 100%;
+            stroke: rgba(59, 130, 246, 0.25);
+            stroke-width: 2px;
+            fill: none;
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            transition: stroke-dashoffset 0.6s ease;
+        }
+
+        .parent-card:hover .animated-border rect {
+            stroke-dashoffset: 0;
+            stroke: var(--accent-blue);
+            animation: trace-border 2.5s linear infinite;
+        }
+
+        @keyframes trace-border {
+            0% {
+                stroke-dashoffset: 2000;
+            }
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        /* Aurora background animation */
+        .aurora-bg {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.04) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 60%, rgba(16, 185, 129, 0.04) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+            animation: move-aurora 25s ease infinite;
+        }
+
+        @keyframes move-aurora {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1.08);
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        .form-control {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus {
+            background-color: var(--card-bg);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-header, .modal-footer {
+            border-color: var(--border-color);
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            z-index: 1;
+        }
+
+        .powered-by-google {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* ═══════════════════════════════════════════════
+           SISTEMA DE TOASTS ANIMADOS (Spring Slide-in)
+           ═══════════════════════════════════════════════ */
+        .ante-toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 12px;
+            max-height: 90vh;
+            overflow-y: auto;
+            pointer-events: none;
+        }
+
+        .ante-toast {
+            pointer-events: auto;
+            position: relative;
+            width: 380px;
+            max-width: 90vw;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            border: 1px solid;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05) inset;
+            overflow: hidden;
+            /* Spring-like entrance */
+            animation: toastSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transform: translateX(120%) scale(0.8);
+            opacity: 0;
+        }
+
+        .ante-toast.removing {
+            animation: toastSlideOut 0.35s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+        }
+
+        @keyframes toastSlideIn {
+            0%   { transform: translateX(120%) scale(0.8); opacity: 0; }
+            60%  { transform: translateX(-8%) scale(1.02); opacity: 1; }
+            80%  { transform: translateX(3%) scale(0.99); }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes toastSlideOut {
+            0%   { transform: translateX(0) scale(1); opacity: 1; }
+            100% { transform: translateX(120%) scale(0.8); opacity: 0; }
+        }
+
+        /* Variant: Success (green) */
+        .ante-toast.toast-success {
+            background: linear-gradient(135deg, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.05) 100%);
+            border-color: rgba(16,185,129,0.35);
+        }
+        .ante-toast.toast-success .toast-icon-bg {
+            background: rgba(16,185,129,0.2);
+            color: #34d399;
+        }
+        .ante-toast.toast-success .toast-progress-bar {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        /* Variant: Warning (amber) */
+        .ante-toast.toast-warning {
+            background: linear-gradient(135deg, rgba(245,158,11,0.15) 0%, rgba(245,158,11,0.05) 100%);
+            border-color: rgba(245,158,11,0.35);
+        }
+        .ante-toast.toast-warning .toast-icon-bg {
+            background: rgba(245,158,11,0.2);
+            color: #fbbf24;
+        }
+        .ante-toast.toast-warning .toast-progress-bar {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
+
+        /* Variant: Info (blue) */
+        .ante-toast.toast-info {
+            background: linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(59,130,246,0.05) 100%);
+            border-color: rgba(59,130,246,0.35);
+        }
+        .ante-toast.toast-info .toast-icon-bg {
+            background: rgba(59,130,246,0.2);
+            color: #60a5fa;
+        }
+        .ante-toast.toast-info .toast-progress-bar {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        }
+
+        /* Variant: Error (red) */
+        .ante-toast.toast-error {
+            background: linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(239,68,68,0.05) 100%);
+            border-color: rgba(239,68,68,0.35);
+        }
+        .ante-toast.toast-error .toast-icon-bg {
+            background: rgba(239,68,68,0.2);
+            color: #f87171;
+        }
+        .ante-toast.toast-error .toast-progress-bar {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        /* Toast icon circle */
+        .toast-icon-bg {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .toast-icon-bg svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        /* Toast content */
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .toast-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            line-height: 1.3;
+        }
+        .toast-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        .toast-time {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* Close button */
+        .toast-close {
+            flex-shrink: 0;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+        .toast-close:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+
+        /* Progress bar (auto-dismiss) */
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+        .toast-progress-bar {
+            height: 100%;
+            width: 100%;
+            animation: toastProgress linear forwards;
+            transform-origin: left;
+        }
+        @keyframes toastProgress {
+            from { transform: scaleX(1); }
+            to   { transform: scaleX(0); }
+        }
+
+        /* Glow pulse for urgent toasts */
+        .ante-toast.toast-pulse {
+            animation: toastSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                       toastGlow 2s ease-in-out infinite 0.5s;
+        }
+        @keyframes toastGlow {
+            0%, 100% { box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+            50% { box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(16,185,129,0.3); }
+        }
+
+        /* Animação do Sino de Notificações */
+        .notification-pulse {
+            animation: pulse-green 2s infinite;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+        }
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle" class="btn-theme-toggle" aria-label="Alternar tema">🌙</button>
+    <div class="aurora-bg"></div>
+
+    {% if not session.get('responsavel_logged_in') %}
+    <!-- CANVAS DE EFEITO HOLOGRÁFICO DE GRADE ISO -->
+    <canvas id="login-iso-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none;"></canvas>
+    
+    <!-- TELA DE LOGIN DO RESPONSÁVEL -->
+    <div class="container">
+        <div class="login-container">
+            <div class="login-card parent-card text-center">
+                <svg class="animated-border" width="100%" height="100%"><rect width="100%" height="100%" rx="16" fill="none"/></svg>
+                <h2 class="mb-2 fw-bold text-primary">ANTE Família</h2>
+                <p class="text-secondary mb-4">Insira o e-mail cadastrado pelo responsável</p>
+                <div id="login-alert" class="alert alert-danger d-none" role="alert"></div>
+                <form id="login-form">
+                    <div class="mb-4 text-start">
+                        <label for="email" class="form-label text-secondary">E-mail Cadastrado</label>
+                        <input type="email" class="form-control" id="email" required placeholder="ana@responsavel.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" style="background-color: var(--accent-blue);">
+                        Entrar no Painel
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const alertDiv = document.getElementById('login-alert');
+
+            fetch('/api/responsavel/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            })
+            .then(res => res.json().then(data => ({ status: res.status, body: data })))
+            .then(res => {
+                if (res.status === 200) {
+                    window.location.reload();
+                } else {
+                    alertDiv.textContent = res.body.erro || 'Falha ao autenticar.';
+                    alertDiv.classList.remove('d-none');
+                }
+            })
+            .catch(() => {
+                alertDiv.textContent = 'Erro ao conectar com o servidor.';
+                alertDiv.classList.remove('d-none');
+            });
+        });
+    </script>
+
+    <!-- Script de Animação de Grade Isometrica (IsoLevelWarp) -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('login-iso-canvas');
+            const container = document.body;
+            if (!canvas || !container) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            
+            const density = 40;
+            const speed = 0.8;
+            const color = "59, 130, 246"; // RGB do accent-blue
+            
+            let gridGap = density;
+            let rows = Math.ceil(height / gridGap) + 5;
+            let cols = Math.ceil(width / gridGap) + 5;
+            
+            const mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000 };
+            let time = 0;
+            let animationFrameId;
+
+            const resize = () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                rows = Math.ceil(height / gridGap) + 5;
+                cols = Math.ceil(width / gridGap) + 5;
+            };
+
+            const handleMouseMove = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.targetX = e.clientX - rect.left;
+                mouse.targetY = e.clientY - rect.top;
+            };
+
+            const handleMouseLeave = () => {
+                mouse.targetX = -1000;
+                mouse.targetY = -1000;
+            };
+
+            const smoothMix = (a, b, t) => a + (b - a) * t;
+
+            const draw = () => {
+                ctx.clearRect(0, 0, width, height);
+                
+                mouse.x = smoothMix(mouse.x, mouse.targetX, 0.1);
+                mouse.y = smoothMix(mouse.y, mouse.targetY, 0.1);
+                time += 0.01 * speed;
+
+                ctx.beginPath();
+                
+                for (let y = 0; y <= rows; y++) {
+                    let isFirst = true;
+
+                    for (let x = 0; x <= cols; x++) {
+                        const baseX = (x * gridGap) - (gridGap * 2);
+                        const baseY = (y * gridGap) - (gridGap * 2);
+
+                        const wave = Math.sin(x * 0.2 + time) * Math.cos(y * 0.2 + time) * 15;
+                        
+                        const dx = baseX - mouse.x;
+                        const dy = baseY - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = 300;
+                        
+                        const force = Math.max(0, (maxDist - dist) / maxDist);
+                        const interactionY = -(force * force) * 80;
+
+                        const finalX = baseX;
+                        const finalY = baseY + wave + interactionY;
+
+                        if (isFirst) {
+                            ctx.moveTo(finalX, finalY);
+                            isFirst = false;
+                        } else {
+                            ctx.lineTo(finalX, finalY);
+                        }
+                    }
+                }
+
+                const gradient = ctx.createLinearGradient(0, 0, width, height);
+                gradient.addColorStop(0, `rgba(${color}, 0)`);
+                gradient.addColorStop(0.5, `rgba(${color}, 0.2)`);
+                gradient.addColorStop(1, `rgba(${color}, 0)`);
+
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                animationFrameId = requestAnimationFrame(draw);
+            };
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseleave', handleMouseLeave);
+            
+            resize();
+            draw();
+        })();
+    </script>
+
+    {% else %}
+    <!-- PAINEL PRINCIPAL DO RESPONSÁVEL -->
+    <nav class="navbar navbar-expand-lg navbar-parent navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="#">🚐 ANTE - Área do Responsável</a>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <span class="text-secondary d-none d-sm-inline">Responsável: <strong>{{ session.get('usuario') }}</strong></span>
+                
+                <!-- Ícone de Notificações Sino -->
+                <div class="notification-bell-wrapper position-relative">
+                    <button id="btn-notifications" class="btn btn-link p-1 text-secondary position-relative" style="box-shadow: none; border: none; text-decoration: none;" title="Central de Notificações">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bell">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="position-absolute p-1 bg-success border border-light rounded-circle notification-pulse" style="top: 2px; right: 2px;">
+                            <span class="visually-hidden">Alertas ativos</span>
+                        </span>
+                    </button>
+                </div>
+
+                <button id="btn-logout" class="btn btn-outline-danger btn-sm">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row">
+            
+            <!-- Coluna Esquerda: Cadastro e Filhos -->
+            <div class="col-lg-6">
+                <!-- Card de Perfil -->
+                <div class="parent-card">
+                    <svg class="animated-border" width="100%" height="100%"><rect width="100%" height="100%" rx="16" fill="none"/></svg>
+                    <h4 class="mb-4 fw-bold">Meus Dados de Contato</h4>
+                    <form id="form-perfil">
+                        <div class="mb-3">
+                            <label for="perf-nome" class="form-label text-secondary">Nome Completo</label>
+                            <input type="text" class="form-control" id="perf-nome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perf-email" class="form-label text-secondary">E-mail</label>
+                            <input type="email" class="form-control" id="perf-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="perf-telegram" class="form-label text-secondary">ID Telegram (para Notificações)</label>
+                            <input type="text" class="form-control" id="perf-telegram" placeholder="Ex: 6465208194">
+                            <div class="form-text text-muted">ID numérico utilizado pelo Chatbot para enviar alertas no celular.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="perf-whatsapp" class="form-label text-secondary">WhatsApp (com DDD)</label>
+                            <input type="text" class="form-control" id="perf-whatsapp" placeholder="Ex: 11999998888">
+                        </div>
+                        <button type="submit" class="btn btn-primary fw-semibold" style="background-color: var(--accent-blue);">
+                            Guardar Alterações
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card de Filhos -->
+                <div class="parent-card">
+                    <svg class="animated-border" width="100%" height="100%"><rect width="100%" height="100%" rx="16" fill="none"/></svg>
+                    <h4 class="mb-4 fw-bold">Acompanhamento dos Filhos</h4>
+                    <div id="lista-filhos" class="d-flex flex-column gap-3">
+                        <!-- Injetado dinamicamente -->
+                        <p class="text-secondary text-center">Carregando filhos...</p>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="/cadastro" class="btn btn-outline-primary w-100 py-2 fw-semibold" style="border-radius: 8px;">
+                            + Cadastrar Novo Filho
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Mapa de Rastreamento -->
+            <div class="col-lg-6">
+                <div class="parent-card parent-card-map h-100 d-flex flex-column">
+                    <svg class="animated-border" width="100%" height="100%"><rect width="100%" height="100%" rx="16" fill="none"/></svg>
+                    <h4 class="mb-3 fw-bold">Localização da Van em Tempo Real</h4>
+                    <div id="mapa-container" class="flex-grow-1 d-flex flex-column justify-content-center">
+                        <div id="map"></div>
+                        <div class="powered-by-google">Powered by Google Maps Platform</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL DE SOLICITAÇÃO DE VÍNCULO -->
+    <div class="modal fade" id="modal-solicitar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Solicitar Transporte Escolar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="form-solicitar-vinculo">
+                    <input type="hidden" id="sol-aluno-id">
+                    <div class="modal-body">
+                        <p>Escolha um motorista ativo disponível para realizar o transporte do seu filho:</p>
+                        <div class="mb-3">
+                            <label for="sol-motorista-select" class="form-label text-secondary">Motorista</label>
+                            <select class="form-select" id="sol-motorista-select" required>
+                                <!-- Injetado dinamicamente -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" style="background-color: var(--accent-blue);">Enviar Solicitação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SISTEMA DE TOASTS ANIMADOS -->
+    <div id="ante-toast-container" class="ante-toast-container"></div>
+
+    <!-- Scripts Bootstrap e Lógica -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Configuração do logout
+        document.getElementById('btn-logout').addEventListener('click', function() {
+            fetch('/api/responsavel/logout', { method: 'POST' }).then(() => window.location.reload());
+        });
+
+        // Clique no sino de notificações
+        document.getElementById('btn-notifications').addEventListener('click', function() {
+            ANTE_TOAST.informacao(
+                "Central de Alertas ANTE",
+                "O monitoramento de telemetria está ativo. Alertas da van piscando em verde serão exibidos aqui."
+            );
+        });
+
+        // ═══ SISTEMA DE TOAST NOTIFICATIONS AVANÇADO ═══
+        const TOAST_ICONS = {
+            success: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+            warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+            info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+            error: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+        };
+
+        let toastCounter = 0;
+
+        /**
+         * Exibe um toast animado premium.
+         * @param {string} titulo - Título do alerta
+         * @param {string} descricao - Descrição detalhada (opcional)
+         * @param {'success'|'warning'|'info'|'error'} tipo - Tipo/variante do toast
+         * @param {number} duracao - Duração em ms (0 = sem auto-dismiss)
+         * @param {boolean} urgente - Se true, adiciona efeito pulsante
+         */
+        function exibirToast(titulo, descricao = '', tipo = 'info', duracao = 5000, urgente = false) {
+            const container = document.getElementById('ante-toast-container');
+            const id = `toast-${++toastCounter}`;
+            const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            const toast = document.createElement('div');
+            toast.id = id;
+            toast.className = `ante-toast toast-${tipo}${urgente ? ' toast-pulse' : ''}`;
+            toast.setAttribute('role', 'alert');
+
+            toast.innerHTML = `
+                <div class="toast-icon-bg">${TOAST_ICONS[tipo] || TOAST_ICONS.info}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${titulo}</div>
+                    ${descricao ? `<div class="toast-desc">${descricao}</div>` : ''}
+                    <div class="toast-time">${agora}</div>
+                </div>
+                <button class="toast-close" aria-label="Fechar">✕</button>
+                ${duracao > 0 ? `<div class="toast-progress"><div class="toast-progress-bar" style="animation-duration:${duracao}ms"></div></div>` : ''}
+            `;
+
+            // Botão de fechar
+            toast.querySelector('.toast-close').addEventListener('click', () => fecharToast(id));
+
+            container.appendChild(toast);
+
+            // Auto-dismiss
+            if (duracao > 0) {
+                setTimeout(() => fecharToast(id), duracao);
+            }
+
+            // Limita a 5 toasts empilhados
+            const toasts = container.querySelectorAll('.ante-toast:not(.removing)');
+            if (toasts.length > 5) {
+                fecharToast(toasts[0].id);
+            }
+        }
+
+        function fecharToast(id) {
+            const toast = document.getElementById(id);
+            if (!toast || toast.classList.contains('removing')) return;
+            toast.classList.add('removing');
+            setTimeout(() => toast.remove(), 350);
+        }
+
+        // ═══ ATALHO DE COMPATIBILIDADE (mantém o nome antigo) ═══
+        function mostrarToast(mensagem, tipo = 'success') {
+            const tipoMap = { 'success': 'success', 'danger': 'error' };
+            exibirToast(mensagem, '', tipoMap[tipo] || tipo);
+        }
+
+        // ═══ FUNÇÕES DE TOAST CATEGORIZADAS PARA O ANTE ═══
+        const ANTE_TOAST = {
+            // 🚐 GEOFENCING: Van entrou no raio
+            vanProxima: (nomeAluno, tempoMin) => exibirToast(
+                `🚐 Van se aproximando!`,
+                `A van está a ~${tempoMin} min da casa de ${nomeAluno}.`,
+                'success', 8000, true
+            ),
+            // 🟢 Van chegou
+            vanChegou: (nomeAluno) => exibirToast(
+                `✅ Van chegou!`,
+                `A van está no ponto de embarque de ${nomeAluno}. Prepare-se!`,
+                'success', 10000, true
+            ),
+            // 🔗 Vínculo confirmado
+            vinculoConfirmado: (nomeMotorista) => exibirToast(
+                `🔗 Vínculo confirmado`,
+                `O motorista ${nomeMotorista} confirmou o transporte do seu filho.`,
+                'success', 6000
+            ),
+            // 📝 Cadastro realizado
+            cadastroSucesso: (nomeAluno) => exibirToast(
+                `📝 Aluno cadastrado`,
+                `${nomeAluno} foi cadastrado com sucesso no sistema ANTE.`,
+                'success', 5000
+            ),
+            // ⚠️ Van atrasada
+            vanAtrasada: (nomeMotorista, motivo) => exibirToast(
+                `⚠️ Possível atraso`,
+                `O motorista ${nomeMotorista} pode estar atrasado. ${motivo || ''}`,
+                'warning', 7000
+            ),
+            // ⚠️ Solicitação pendente
+            solicitacaoPendente: (nomeMotorista) => exibirToast(
+                `⏳ Solicitação enviada`,
+                `Aguardando confirmação do motorista ${nomeMotorista}.`,
+                'warning', 6000
+            ),
+            // 🔵 Rota iniciada
+            rotaIniciada: (nomeMotorista) => exibirToast(
+                `🗺️ Rota iniciada`,
+                `O motorista ${nomeMotorista} iniciou a rota de hoje.`,
+                'info', 5000
+            ),
+            // 🔵 Informação geral
+            informacao: (titulo, descricao) => exibirToast(
+                titulo, descricao, 'info', 5000
+            ),
+            // 🔴 Erro de conexão
+            erroConexao: () => exibirToast(
+                `❌ Erro de conexão`,
+                `Não foi possível conectar ao servidor. Verifique sua internet.`,
+                'error', 6000
+            ),
+            // 🔴 GPS perdido
+            gpsPerdido: (nomeMotorista) => exibirToast(
+                `📡 Sinal GPS perdido`,
+                `A van de ${nomeMotorista} parou de enviar localização.`,
+                'error', 8000
+            ),
+            // 🔴 Erro genérico
+            erro: (titulo, descricao) => exibirToast(
+                titulo, descricao || '', 'error', 6000
+            ),
+        };
+
+        // --- LÓGICA DO PERFIL (DADOS DE CONTATO) ---
+        function carregarDadosPerfil() {
+            fetch('/api/responsavel/dados')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('perf-nome').value = data.nome;
+                    document.getElementById('perf-email').value = data.email;
+                    document.getElementById('perf-telegram').value = data.telegram;
+                    document.getElementById('perf-whatsapp').value = data.whatsapp;
+                });
+        }
+
+        document.getElementById('form-perfil').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const payload = {
+                nome: document.getElementById('perf-nome').value,
+                email: document.getElementById('perf-email').value,
+                telegram: document.getElementById('perf-telegram').value,
+                whatsapp: document.getElementById('perf-whatsapp').value
+            };
+
+            fetch('/api/responsavel/atualizar', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => {
+                if (res.ok) mostrarToast("Dados cadastrais salvos com sucesso.");
+                else mostrarToast("Erro ao salvar dados de cadastro.", "danger");
+            });
+        });
+
+        // --- LÓGICA DOS FILHOS E VÍNCULOS ---
+        const modalSolicitar = new bootstrap.Modal(document.getElementById('modal-solicitar'));
+        let motoristaAtivoId = null; // ID do motorista do filho ativo para rastrear no mapa
+
+        function carregarFilhos() {
+            fetch('/api/responsavel/alunos_vinculos')
+                .then(res => res.json())
+                .then(filhos => {
+                    const container = document.getElementById('lista-filhos');
+                    container.innerHTML = '';
+                    
+                    let temVinculoConfirmado = false;
+
+                    filhos.forEach(f => {
+                        const card = document.createElement('div');
+                        card.className = "card p-3";
+                        card.style.backgroundColor = "rgba(255,255,255,0.03)";
+                        card.style.borderColor = "var(--border-color)";
+
+                        let badgeColor = 'bg-danger';
+                        let badgeText = 'Sem vínculo';
+                        let actionButton = '';
+
+                        if (f.status_vinculo === 'confirmado') {
+                            badgeColor = 'bg-success';
+                            badgeText = `Confirmado com ${f.motorista_nome}`;
+                            temVinculoConfirmado = true;
+                            motoristaAtivoId = f.motorista_id; // Rastrear este motorista
+                        } else if (f.status_vinculo === 'solicitado') {
+                            badgeColor = 'bg-warning text-dark';
+                            badgeText = `Solicitado com ${f.motorista_nome} (Pendente)`;
+                        } else {
+                            // Sem motorista
+                            actionButton = `<button class="btn btn-outline-primary btn-sm mt-3 py-1" onclick="abrirSolicitarVinculo(${f.aluno_id})">+ Solicitar Van</button>`;
+                        }
+
+                        card.innerHTML = `
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-white">${f.aluno_nome}</h6>
+                                    <small class="text-secondary">Aviso no raio de: ${f.raio_aviso_km} km</small>
+                                </div>
+                                <span class="badge ${badgeColor}">${badgeText}</span>
+                            </div>
+                            ${actionButton}
+                        `;
+                        container.appendChild(card);
+                    });
+
+                    // Inicializa o mapa incondicionalmente
+                    inicializarMapa();
+                });
+        }
+
+        function abrirSolicitarVinculo(alunoId) {
+            document.getElementById('sol-aluno-id').value = alunoId;
+            const select = document.getElementById('sol-motorista-select');
+            select.innerHTML = '<option value="">Carregando...</option>';
+
+            // Busca motoristas disponíveis
+            fetch('/api/motoristas/disponiveis')
+                .then(res => res.json())
+                .then(data => {
+                    select.innerHTML = '';
+                    if (data.length === 0) {
+                        select.innerHTML = '<option value="">Nenhum motorista disponivel no momento.</option>';
+                        return;
+                    }
+                    data.forEach(m => {
+                        select.innerHTML += `<option value="${m.id}">${m.nome} (${m.telefone})</option>`;
+                    });
+                    modalSolicitar.show();
+                });
+        }
+
+        document.getElementById('form-solicitar-vinculo').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id_aluno = document.getElementById('sol-aluno-id').value;
+            const id_motorista = document.getElementById('sol-motorista-select').value;
+
+            fetch('/api/vinculos/solicitar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_aluno, id_motorista })
+            })
+            .then(res => {
+                if (res.ok) {
+                    modalSolicitar.hide();
+                    carregarFilhos();
+                    mostrarToast("Solicitacao de vinculo criada. O motorista foi notificado por e-mail.");
+                } else {
+                    mostrarToast("Falha ao criar solicitacao.", "danger");
+                }
+            });
+        });
+
+        // --- MAPA DE RASTREAMENTO (GOOGLE MAPS + DIRECTIONS API) ---
+        let map = null;
+        let markerVan = null;
+        let markersCasas = {};
+        let circlesCasas = {};
+        let directionsRenderer = null;
+        let directionsService = null;
+        let mapPollingInterval = null;
+        const estadosAvisoAlunos = {};
+
+        // Estilo dark mode para o Google Maps
+        const darkMapStyle = [
+            { elementType: 'geometry', stylers: [{ color: '#1d2c4d' }] },
+            { elementType: 'labels.text.fill', stylers: [{ color: '#8ec3b9' }] },
+            { elementType: 'labels.text.stroke', stylers: [{ color: '#1a3646' }] },
+            { featureType: 'water', elementType: 'geometry.fill', stylers: [{ color: '#0e1626' }] },
+            { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#304a7d' }] },
+            { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#255763' }] },
+            { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#2c6675' }] },
+            { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#283d6a' }] },
+            { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#2f3948' }] },
+            { featureType: 'poi.park', elementType: 'geometry.fill', stylers: [{ color: '#023e58' }] }
+        ];
+
+        function inicializarMapa() {
+            if (map !== null) return;
+
+            const currentStyles = document.body.classList.contains('light-mode') ? [] : darkMapStyle;
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: -23.395, lng: -46.333 },
+                zoom: 13,
+                styles: currentStyles,
+                disableDefaultUI: false,
+                zoomControl: true,
+                mapTypeControl: false,
+                streetViewControl: false,
+                fullscreenControl: true
+            });
+
+            directionsService = new google.maps.DirectionsService();
+            directionsRenderer = new google.maps.DirectionsRenderer({
+                map: map,
+                suppressMarkers: true,
+                polylineOptions: {
+                    strokeColor: '#3b82f6',
+                    strokeWeight: 5,
+                    strokeOpacity: 0.8
+                }
+            });
+
+            function desenharRotaGoogle(vLat, vLng, aLat, aLng) {
+                directionsService.route({
+                    origin: new google.maps.LatLng(vLat, vLng),
+                    destination: new google.maps.LatLng(aLat, aLng),
+                    travelMode: google.maps.TravelMode.DRIVING
+                }, function(response, status) {
+                    if (status === 'OK') {
+                        directionsRenderer.setDirections(response);
+                    }
+                });
+            }
+
+            function atualizarLocalizacaoPai() {
+                let id_mot = motoristaAtivoId || 1;
+
+                let vanLat = null;
+                let vanLng = null;
+                let alunoLat = null;
+                let alunoLng = null;
+
+                // 1. Posição da Van
+                fetch(`/api/posicao_van?id_motorista=${id_mot}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        vanLat = data.latitude;
+                        vanLng = data.longitude;
+                        
+                        if (!markerVan) {
+                            markerVan = new google.maps.Marker({
+                                position: { lat: vanLat, lng: vanLng },
+                                map: map,
+                                title: 'Van do seu Filho',
+                                icon: {
+                                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+                                        '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">' +
+                                        '<circle cx="22" cy="22" r="20" fill="#3b82f6" stroke="white" stroke-width="3"/>' +
+                                        '<text x="22" y="29" text-anchor="middle" font-size="20">🚐</text>' +
+                                        '</svg>'
+                                    ),
+                                    scaledSize: new google.maps.Size(44, 44),
+                                    anchor: new google.maps.Point(22, 22)
+                                },
+                                zIndex: 999
+                            });
+                            map.panTo({ lat: vanLat, lng: vanLng });
+                        } else {
+                            markerVan.setPosition({ lat: vanLat, lng: vanLng });
+                        }
+
+                        if (alunoLat !== null && alunoLng !== null) {
+                            desenharRotaGoogle(vanLat, vanLng, alunoLat, alunoLng);
+                        }
+                    })
+                    .catch(() => {});
+
+                // 2. Posições de Cerca dos Filhos Confirmados
+                fetch('/api/responsavel/alunos_vinculos')
+                    .then(res => res.json())
+                    .then(filhos => {
+                        filhos.forEach(f => {
+                            if (f.status_vinculo === 'confirmado') {
+                                const lat = f.lat_casa;
+                                const lng = f.lng_casa;
+                                const raioM = f.raio_aviso_km * 1000;
+                                const cor = f.status_aviso === 1 ? '#10b981' : '#3b82f6';
+
+                                alunoLat = lat;
+                                alunoLng = lng;
+
+                                if (!markersCasas[f.aluno_id]) {
+                                    markersCasas[f.aluno_id] = new google.maps.Marker({
+                                        position: { lat: lat, lng: lng },
+                                        map: map,
+                                        title: `Casa de ${f.aluno_nome}`,
+                                        icon: {
+                                            url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+                                                '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">' +
+                                                '<circle cx="18" cy="18" r="16" fill="#10b981" stroke="white" stroke-width="2"/>' +
+                                                '<text x="18" y="24" text-anchor="middle" font-size="16">🏠</text>' +
+                                                '</svg>'
+                                            ),
+                                            scaledSize: new google.maps.Size(36, 36),
+                                            anchor: new google.maps.Point(18, 18)
+                                        }
+                                    });
+
+                                    circlesCasas[f.aluno_id] = new google.maps.Circle({
+                                        map: map,
+                                        center: { lat: lat, lng: lng },
+                                        radius: raioM,
+                                        strokeColor: cor,
+                                        strokeOpacity: 0.6,
+                                        strokeWeight: 2,
+                                        fillColor: cor,
+                                        fillOpacity: 0.08
+                                    });
+                                } else {
+                                    circlesCasas[f.aluno_id].setOptions({
+                                        strokeColor: cor,
+                                        fillColor: cor
+                                    });
+                                }
+
+                                // Verifica transição do status de aviso para disparar o Toast premium
+                                if (estadosAvisoAlunos[f.aluno_id] !== undefined) {
+                                    if (estadosAvisoAlunos[f.aluno_id] === 0 && f.status_aviso === 1) {
+                                        const tempoEstimado = Math.max(1, Math.round(f.raio_aviso_km * 3));
+                                        ANTE_TOAST.vanProxima(f.aluno_nome, tempoEstimado);
+                                    }
+                                }
+                                estadosAvisoAlunos[f.aluno_id] = f.status_aviso;
+                            }
+                        });
+
+                        if (vanLat !== null && vanLng !== null && alunoLat !== null && alunoLng !== null) {
+                            desenharRotaGoogle(vanLat, vanLng, alunoLat, alunoLng);
+                        }
+                    });
+            }
+
+            atualizarLocalizacaoPai();
+            if (mapPollingInterval) clearInterval(mapPollingInterval);
+            mapPollingInterval = setInterval(atualizarLocalizacaoPai, 5000);
+        }
+
+        // Carrega os dados iniciais
+        carregarDadosPerfil();
+        carregarFilhos();
+
+        // --- EFEITO HOLOGRÁFICO BENTO GRID (3D TILT E SPOTLIGHT) ---
+        function inicializarEfeitosHolograficos() {
+            document.querySelectorAll('.parent-card').forEach(item => {
+                item.addEventListener('mousemove', (e) => {
+                    const rect = item.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const width = rect.width;
+                    const height = rect.height;
+
+                    // Spotlight de luz suave
+                    item.style.setProperty('--mouse-x', `${x}px`);
+                    item.style.setProperty('--mouse-y', `${y}px`);
+
+                    // Rotação 3D sutil (inclinação) - mais suave no card do mapa para não distorcer a visualização
+                    const isMap = item.classList.contains('parent-card-map');
+                    const divisor = isMap ? 380 : 60;
+                    const scale = isMap ? 1.001 : 1.005;
+                    
+                    const rotateX = (y - height / 2) / divisor;
+                    const rotateY = -(x - width / 2) / divisor;
+ 
+                    item.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${scale}, ${scale}, ${scale})`;
+                    item.style.boxShadow = `0 15px 35px rgba(59, 130, 246, 0.15)`;
+                    item.style.borderColor = `rgba(59, 130, 246, 0.45)`;
+                });
+
+                item.addEventListener('mouseleave', () => {
+                    item.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+                    item.style.boxShadow = 'none';
+                    item.style.borderColor = 'var(--border-color)';
+                });
+            });
+        }
+
+        // Executa após a renderização dos componentes
+        document.addEventListener('DOMContentLoaded', inicializarEfeitosHolograficos);
+        // Garante a re-vinculação caso cards dinâmicos sejam redesenhados
+        setTimeout(inicializarEfeitosHolograficos, 800);
+
+        // --- CONTROLE DE TEMA CLARO / ESCURO ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function aplicarTema(tema) {
+            if (tema === 'light') {
+                document.body.classList.add('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '☀️';
+                if (typeof map !== 'undefined' && map !== null) {
+                    map.setOptions({ styles: [] });
+                }
+            } else {
+                document.body.classList.remove('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '🌙';
+                if (typeof map !== 'undefined' && map !== null && typeof darkMapStyle !== 'undefined') {
+                    map.setOptions({ styles: darkMapStyle });
+                }
+            }
+        }
+
+        // Carrega tema salvo
+        const temaSalvo = localStorage.getItem('theme') || 'dark';
+        aplicarTema(temaSalvo);
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                const novoTema = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', novoTema);
+                aplicarTema(novoTema);
+            });
+        }
+    </script>
+
+    <!-- Google Maps JavaScript API -->
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBAFjVTSLBo9cabcTFLE23NzRgDnzqWgTs&callback=inicializarMapa">
+    </script>
+    {% endif %}
+
+</body>
+</html>

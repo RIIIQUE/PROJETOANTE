@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Teste Central - ANTE</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --card-bg: #1f2937;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-red: #ef4444;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+        }
+
+        body.light-mode {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: #ffffff;
+            --card-bg: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Suavidade geral para transicao de cores dos elementos */
+        .bento-card, .card, .form-control, .modal-content, .btn-theme-toggle, .page-link-card, .toggle-item {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn-theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(17, 24, 39, 0.6);
+            border: 1px solid var(--accent-blue, #3b82f6);
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1050;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-theme-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 12px var(--accent-blue, #3b82f6);
+        }
+
+        body.light-mode .btn-theme-toggle {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-color: var(--accent-blue);
+        }
+
+        body.light-mode .btn-theme-toggle:hover {
+            box-shadow: 0 0 12px var(--accent-blue);
+        }
+
+        /* Aurora background animation */
+        .aurora-bg {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(59, 130, 246, 0.04) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 60%, rgba(139, 92, 246, 0.04) 0%, transparent 40%);
+            z-index: -1;
+            pointer-events: none;
+            animation: move-aurora 30s ease infinite;
+        }
+
+        @keyframes move-aurora {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.05); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        /* Header Styling */
+        .header-central {
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        /* Bento Grid Card Base */
+        .bento-card {
+            position: relative;
+            background-color: rgba(17, 24, 39, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+            height: 100%;
+            backdrop-filter: blur(16px);
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .bento-card:hover {
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Spotlight hover overlay */
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+                rgba(59, 130, 246, 0.06),
+                transparent 40%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bento-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Card Headers */
+        .card-title-hud {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Page Link Items inside grid */
+        .page-link-card {
+            background-color: rgba(31, 41, 55, 0.4);
+            border: 1px solid rgba(55, 65, 81, 0.5);
+            border-radius: 14px;
+            padding: 18px;
+            height: 100%;
+            transition: all 0.25s;
+        }
+
+        .page-link-card:hover {
+            background-color: rgba(31, 41, 55, 0.8);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 14px;
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--accent-blue);
+        }
+
+        .icon-box.green {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+        }
+
+        .icon-box.purple {
+            background-color: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+        }
+
+        /* Custom Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #374151;
+            transition: .3s;
+            border-radius: 34px;
+            border: 1px solid var(--border-color);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-secondary);
+            transition: .3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: rgba(59, 130, 246, 0.2);
+            border-color: var(--accent-blue);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+            background-color: var(--accent-blue);
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        /* Toggle Label block */
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(31, 41, 55, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .toggle-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .toggle-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toggle-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .toggle-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Action Buttons */
+        .btn-hud {
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.25s;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .btn-hud-primary {
+            background-color: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-hud-primary:hover {
+            background-color: #2563eb;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-hud-secondary {
+            background-color: rgba(55, 65, 81, 0.3);
+            color: var(--text-primary);
+        }
+
+        .btn-hud-secondary:hover {
+            background-color: rgba(55, 65, 81, 0.6);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-hud-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-hud-danger:hover {
+            background-color: rgba(239, 68, 68, 0.25);
+            border-color: var(--accent-red);
+            color: #fff;
+        }
+
+        /* Stats Item */
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(55, 65, 81, 0.3);
+            font-size: 0.9rem;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-value.active {
+            color: var(--accent-green);
+        }
+
+        /* Logs Console */
+        .console-log {
+            font-family: 'Fira Code', monospace;
+            background-color: #05070c;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            height: 250px;
+            padding: 16px;
+            overflow-y: auto;
+            font-size: 0.82rem;
+            color: #38bdf8;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .log-line {
+            margin-bottom: 6px;
+            line-height: 1.4;
+            display: flex;
+            gap: 8px;
+        }
+
+        .log-time {
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .log-tag {
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .log-tag.sys { color: #8b5cf6; }
+        .log-tag.iot { color: #10b981; }
+        .log-tag.geo { color: #f59e0b; }
+        .log-tag.db { color: #3b82f6; }
+        .log-text { color: #e2e8f0; }
+
+        /* Badge status indicators */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            background-color: var(--accent-red);
+            box-shadow: 0 0 8px var(--accent-red);
+            margin-right: 6px;
+        }
+
+        .status-dot.active {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+        }
+
+        /* Pipeline Styles */
+        .pipeline-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            background-color: rgba(17, 24, 39, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(16px);
+            position: relative;
+            z-index: 2;
+            gap: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .pipeline-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .pipeline-step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 20px 15px;
+            background-color: rgba(31, 41, 55, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-step:hover {
+            border-color: var(--accent-blue);
+            background-color: rgba(31, 41, 55, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .pipeline-step-header {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-step-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-family: 'Fira Code', monospace;
+            color: var(--text-primary);
+        }
+
+        .pipeline-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-status-badge.funcionando {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .pipeline-status-badge.inicializando {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .pipeline-status-badge.desativado {
+            background-color: rgba(107, 114, 128, 0.15);
+            color: #9ca3af;
+            border-color: rgba(107, 114, 128, 0.25);
+        }
+
+        .pipeline-status-badge .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: 6px;
+            display: inline-block;
+        }
+
+        .pipeline-status-badge.funcionando .badge-dot {
+            background-color: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse-green 1.5s infinite;
+        }
+
+        .pipeline-status-badge.inicializando .badge-dot {
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+            animation: pulse-yellow 1.5s infinite;
+        }
+
+        .pipeline-status-badge.desativado .badge-dot {
+            background-color: #6b7280;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        @keyframes pulse-yellow {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        .btn-pipeline-action {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+            background-color: rgba(55, 65, 81, 0.3);
+            color: var(--text-primary);
+            margin-top: auto;
+        }
+
+        .btn-pipeline-action:hover {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Mock generator widget */
+        .mock-tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mock-tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mock-tab-btn.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: var(--accent-blue);
+        }
+
+        .mock-tab-content {
+            display: none;
+        }
+
+        .mock-tab-content.active {
+            display: block;
+        }
+
+        .generator-success-box {
+            background-color: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS DE EFEITO HOLOGRÁFICO DE GRADE ISO -->
+    <canvas id="login-iso-canvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; opacity: 0.3;"></canvas>
+    
+    <!-- AURORA BACKGROUND -->
+    <div class="aurora-bg"></div>
+
+    <!-- BOTAO DE ALTERNAR TEMA -->
+    <button id="theme-toggle" class="btn-theme-toggle" aria-label="Alternar tema">🌙</button>
+
+    <!-- HEADER -->
+    <header class="header-central py-3 mb-4 sticky-top">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1 text-primary d-flex align-items-center gap-2">
+                    <span>⚙️</span> Página de Teste Central
+                </h1>
+                <p class="text-secondary mb-0 small">Painel de Orquestração, Monitoramento e Depuração do Ecossistema ANTE</p>
+            </div>
+            <div>
+                <a href="/mapa" class="btn btn-outline-light btn-sm px-3 rounded-pill fw-semibold">
+                    ← Voltar ao Mapa
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mb-5">
+        
+        <!-- ESTEIRA DE INICIALIZAÇÃO E EXECUÇÃO DO BACKEND -->
+        <section class="pipeline-container">
+            <!-- Passo 1 -->
+            <div class="pipeline-step" id="step-db">
+                <span class="pipeline-step-header">Passo 1</span>
+                <span class="pipeline-step-title">database.py</span>
+                <div class="pipeline-status-badge desativado" id="badge-db">
+                    <span class="badge-dot"></span>
+                    <span class="badge-label">Desativado</span>
+                </div>
+                <button class="btn-pipeline-action" onclick="executarDB()">Executar Seed</button>
+            </div>
+
+            <!-- Passo 2 -->
+            <div class="pipeline-step" id="step-ia">
+                <span class="pipeline-step-header">Passo 2</span>
+                <span class="pipeline-step-title">ia_engine.py</span>
+                <div class="pipeline-status-badge desativado" id="badge-ia">
+                    <span class="badge-dot"></span>
+                    <span class="badge-label">Desativado</span>
+                </div>
+                <button class="btn-pipeline-action" onclick="treinarIA()">Treinar NLP</button>
+            </div>
+
+            <!-- Passo 3 -->
+            <div class="pipeline-step" id="step-geofencing">
+                <span class="pipeline-step-header">Passo 3</span>
+                <span class="pipeline-step-title">geofencing.py</span>
+                <div class="pipeline-status-badge desativado" id="badge-geofencing">
+                    <span class="badge-dot"></span>
+                    <span class="badge-label">Desativado</span>
+                </div>
+                <button class="btn-pipeline-action" onclick="alternarGeofencingPasso()">Alternar Status</button>
+            </div>
+
+            <!-- Passo 4 -->
+            <div class="pipeline-step" id="step-simulador">
+                <span class="pipeline-step-header">Passo 4</span>
+                <span class="pipeline-step-title">simulador_iot.py</span>
+                <div class="pipeline-status-badge desativado" id="badge-simulador">
+                    <span class="badge-dot"></span>
+                    <span class="badge-label">Desativado</span>
+                </div>
+                <button class="btn-pipeline-action" onclick="alternarTelemetriaPasso()">Alternar Trajeto</button>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            
+            <!-- SEÇÃO 1: ATALHOS DE PÁGINAS (BENTO CARD 2/3) -->
+            <div class="col-lg-8">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+                        Abas & Funcionalidades do Projeto (Frontend)
+                    </h2>
+                    <p class="text-secondary small mb-4">Acesse as interfaces de usuário para validar os fluxos e a integração visual do sistema.</p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="page-link-card d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="icon-box">📋</div>
+                                    <h3 class="h6 fw-bold">Portal de Cadastro</h3>
+                                    <p class="text-secondary xsmall" style="font-size: 0.8rem;">Cadastro de alunos, vínculos automáticos e geocodificação de endereços via Google Maps API.</p>
+                                </div>
+                                <a href="/cadastro" target="_blank" class="btn btn-hud btn-hud-primary mt-3 py-2">
+                                    Acessar Portal
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="page-link-card d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="icon-box green">🗺️</div>
+                                    <h3 class="h6 fw-bold">Mapa do Responsável</h3>
+                                    <p class="text-secondary xsmall" style="font-size: 0.8rem;">Acompanhamento em tempo real, ETA inteligente por EWMA, Toasts de alerta e notificações pulsantes.</p>
+                                </div>
+                                <a href="/mapa" target="_blank" class="btn btn-hud btn-hud-primary mt-3 py-2">
+                                    Abrir Rastreamento
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="page-link-card d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="icon-box purple">🔑</div>
+                                    <h3 class="h6 fw-bold">Painel Administrador</h3>
+                                    <p class="text-secondary xsmall" style="font-size: 0.8rem;">Gestão de motoristas, responsáveis, aprovação de vínculos pendentes e controle de suspensão/bloqueio.</p>
+                                </div>
+                                <a href="/admin" target="_blank" class="btn btn-hud btn-hud-primary mt-3 py-2">
+                                    Entrar no Painel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 2: STATUS DO ECOSSISTEMA (BENTO CARD 1/3) -->
+            <div class="col-lg-4">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke-linecap="round"/><path d="M9 3v18M15 3v18" stroke-linecap="round"/></svg>
+                        Status do Ecossistema
+                    </h2>
+                    
+                    <div class="stat-row">
+                        <span class="stat-label">Total de Alunos</span>
+                        <span class="stat-value" id="stat-alunos">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total de Motoristas</span>
+                        <span class="stat-value" id="stat-motoristas">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Responsáveis Cadastrados</span>
+                        <span class="stat-value" id="stat-responsaveis">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Vínculos de Transporte</span>
+                        <span class="stat-value" id="stat-vinculos">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Status da Simulação</span>
+                        <span class="stat-value" id="stat-sim-status"><span class="status-dot"></span>Inativa</span>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top border-secondary">
+                        <h4 class="h6 fw-bold mb-3 text-secondary uppercase">Localização Atual da Van (ID: 1)</h4>
+                        <div class="stat-row">
+                            <span class="stat-label">Coordenadas</span>
+                            <span class="stat-value text-info" id="stat-van-coords">Nenhuma posição</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Último Envio</span>
+                            <span class="stat-value" id="stat-van-time">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Passo Rota</span>
+                            <span class="stat-value" id="stat-van-passo">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top border-secondary">
+                        <h4 class="h6 fw-bold mb-3 text-secondary uppercase">🔌 Ferramentas & Conexões</h4>
+                        <div class="stat-row">
+                            <span class="stat-label">Banco de Dados (SQLite)</span>
+                            <span class="stat-value" id="stat-ferr-db">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Orquestrador n8n</span>
+                            <span class="stat-value" id="stat-ferr-n8n">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Túnel ngrok (Flask)</span>
+                            <span class="stat-value" id="stat-ferr-ngrok">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Túnel localtunnel (n8n)</span>
+                            <span class="stat-value" id="stat-ferr-localtunnel">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Webhook Telegram</span>
+                            <span class="stat-value" id="stat-ferr-telegram">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 3: COMPONENTES DO BACKEND - INTERRUPTORES (BENTO CARD 1/2) -->
+            <div class="col-md-6">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round"/></svg>
+                        Ativar / Desativar Componentes do Back
+                    </h2>
+                    <p class="text-secondary small mb-4">Ligue ou desligue serviços de backend em tempo real para controle do fluxo de processamento.</p>
+                    
+                    <div class="toggle-item">
+                        <div class="toggle-info">
+                            <span class="toggle-name">Processamento de Geofencing</span>
+                            <span class="toggle-desc">Verifica distância da van e calcula ETAs via OSRM/Google.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-geofencing" onchange="toggleComponent('geofencing_ativo', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-item">
+                        <div class="toggle-info">
+                            <span class="toggle-name">Telemetria Automática (Simulador IoT)</span>
+                            <span class="toggle-desc">Atualiza a rota da van a cada 3s automaticamente na thread.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-telemetria" onchange="toggleComponent('telemetria_automatica', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-item">
+                        <div class="toggle-info">
+                            <span class="toggle-name">Integração Externa (Telegram & n8n)</span>
+                            <span class="toggle-desc">Envia solicitações reais para webhook n8n/bot Telegram.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-externa" onchange="toggleComponent('integracao_externa', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-item">
+                        <div class="toggle-info">
+                            <span class="toggle-name">Motor de Inteligência Artificial NLP</span>
+                            <span class="toggle-desc">Classifica intenções via Scikit-Learn TF-IDF na inicialização.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-ia" onchange="toggleComponent('ia_classificador_ativa', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 4: AÇÕES DO SISTEMA (BENTO CARD 1/2) -->
+            <div class="col-md-6">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round"/></svg>
+                        Ações do Sistema (Controle e Simulação)
+                    </h2>
+                    <p class="text-secondary small mb-4">Ações manuais rápidas para restaurar estados, disparar simulações ou testar componentes específicos.</p>
+                    
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <button onclick="dbReset()" class="btn btn-hud btn-hud-danger py-3">
+                                🔄 Reinicializar & Popular Banco (Seed)
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button onclick="simularPasso()" class="btn btn-hud btn-hud-secondary py-3">
+                                🚐 Mover Van (Manual Step)
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button onclick="limparHistorico()" class="btn btn-hud btn-hud-secondary py-3">
+                                🧹 Limpar Histórico de Viagem
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-dark mt-3 py-2 px-3 small border border-secondary" style="background-color: rgba(0,0,0,0.25);">
+                        <strong>Dica de depuração:</strong> Ao clicar no botão de reset, a base de dados do SQLite é apagada e recriada do zero, reatribuindo as escolas locais padrão e o aluno de teste <strong>Pedro de Sousa Silva</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVO BENTO CARD: CENTRAL DE TESTES RÁPIDOS (GERADOR DE DADOS) -->
+            <div class="col-12">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round"/></svg>
+                        ⚡ Central de Testes Rápidos (Gerador de Dados)
+                    </h2>
+                    <p class="text-secondary small mb-4">Gere fluxos completos de teste em um clique ou crie entidades manuais momentâneas para depuração em tempo real.</p>
+                    
+                    <div class="mock-tabs">
+                        <button id="btn-tab-one-click" class="mock-tab-btn active" onclick="switchMockTab('tab-one-click')">⚡ Kit 1-Clique</button>
+                        <button id="btn-tab-manual" class="mock-tab-btn" onclick="switchMockTab('tab-manual')">🔧 Cadastro Manual Momentâneo</button>
+                    </div>
+                    
+                    <!-- TAB 1: 1-CLIQUE -->
+                    <div id="tab-one-click" class="mock-tab-content active">
+                        <div class="row align-items-center">
+                            <div class="col-lg-7">
+                                <p class="text-secondary small mb-2">Cria instantaneamente um cenário de teste completo com e-mails e nomes gerados aleatoriamente:</p>
+                                <ul class="text-secondary small ps-3 mb-0">
+                                    <li>1 Motorista Ativo com placa de van exclusiva</li>
+                                    <li>1 Responsável com canais de contato Telegram/WhatsApp configurados</li>
+                                    <li>1 Aluno posicionado geograficamente perto da rota padrão da van</li>
+                                    <li>Vínculo de Transporte automaticamente confirmado</li>
+                                </ul>
+                            </div>
+                            <div class="col-lg-5 text-center text-lg-end mt-3 mt-lg-0">
+                                <button onclick="gerarMockCompleto()" class="btn btn-hud btn-hud-primary py-3 px-4 d-inline-flex align-items-center justify-content-center gap-2" style="width: auto;">
+                                    🚀 Gerar Kit de Teste Completo
+                                </button>
+                            </div>
+                        </div>
+                        <div id="mock-success-box" class="generator-success-box" style="display: none;"></div>
+                    </div>
+                    
+                    <!-- TAB 2: MANUAL -->
+                    <div id="tab-manual" class="mock-tab-content">
+                        <div class="row g-4">
+                            <!-- Formulário de Responsável -->
+                            <div class="col-lg-4 col-md-6">
+                                <div class="p-3 rounded border border-secondary h-100" style="background: rgba(0,0,0,0.15);">
+                                    <h4 class="h6 fw-bold mb-3 text-info">👤 Criar Responsável</h4>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Nome Completo</label>
+                                        <input type="text" id="manual-resp-nome" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: Roberto Carlos">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">E-mail</label>
+                                        <input type="email" id="manual-resp-email" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: roberto@teste.com">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">ID Telegram (opcional)</label>
+                                        <input type="text" id="manual-resp-telegram" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: 6465208194">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">WhatsApp (opcional)</label>
+                                        <input type="text" id="manual-resp-whatsapp" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: 11999998888">
+                                    </div>
+                                    <button onclick="criarResponsavelManual()" class="btn btn-sm btn-hud btn-hud-primary py-2 m-0 w-100">Criar Responsável</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Formulário de Motorista -->
+                            <div class="col-lg-4 col-md-6">
+                                <div class="p-3 rounded border border-secondary h-100" style="background: rgba(0,0,0,0.15);">
+                                    <h4 class="h6 fw-bold mb-3 text-info">🚐 Criar Motorista</h4>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Nome Completo</label>
+                                        <input type="text" id="manual-mot-nome" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: Carlos Van">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">E-mail</label>
+                                        <input type="email" id="manual-mot-email" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: carlos@van.com">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Telefone</label>
+                                        <input type="text" id="manual-mot-telefone" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: 11988887777">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Placa da Van</label>
+                                        <input type="text" id="manual-mot-placa" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: ABC-1234">
+                                    </div>
+                                    <button onclick="criarMotoristaManual()" class="btn btn-sm btn-hud btn-hud-primary py-2 m-0 w-100">Criar Motorista</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Formulário de Aluno -->
+                            <div class="col-lg-4 col-md-12">
+                                <div class="p-3 rounded border border-secondary h-100" style="background: rgba(0,0,0,0.15);">
+                                    <h4 class="h6 fw-bold mb-3 text-info">🎒 Criar Aluno</h4>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Nome do Aluno</label>
+                                        <input type="text" id="manual-aluno-nome" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: Lucas de Sousa">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Endereço Residencial (Texto)</label>
+                                        <input type="text" id="manual-aluno-endereco" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: Av. João Manoel, 400, Arujá">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Escola / Destino</label>
+                                        <input type="text" id="manual-aluno-escola" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Ex: Colégio Guarulhos">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Pai / Responsável</label>
+                                        <select id="manual-aluno-responsavel" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                            <option value="">Selecione...</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="xsmall text-secondary mb-1" style="font-size: 0.75rem;">Motorista da Van (Opcional)</label>
+                                        <select id="manual-aluno-motorista" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                            <option value="">Selecione...</option>
+                                        </select>
+                                    </div>
+                                    <button onclick="criarAlunoManual()" class="btn btn-sm btn-hud btn-hud-primary py-2 m-0 w-100">Criar Aluno</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 5: TERMINAL DE LOGS DO SISTEMA (BENTO CARD FULL WIDTH) -->
+            <div class="col-12">
+                <div class="bento-card">
+                    <h2 class="card-title-hud">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round"/></svg>
+                        Painel de Logs e Telemetria do Servidor
+                    </h2>
+                    <div class="console-log" id="console-output">
+                        <div class="log-line"><span class="log-time">[00:00:00]</span> <span class="log-tag sys">SYS</span> <span class="log-text">Console de logs do ANTE iniciado. Aguardando eventos...</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal de Confirmação para DB reset -->
+    <div class="modal fade" id="confirmResetModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-danger fw-bold">⚠️ Atenção: Limpeza Completa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Esta ação irá excluir todos os dados do banco, incluindo motoristas, alunos, responsáveis e canais de contato cadastrados e recriará o seed padrão. Deseja continuar?
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" onclick="executeDbReset()" class="btn btn-danger btn-sm">Confirmar Limpeza</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- LOG LÓGICA & CENTRAL DASHBOARD INTERRUPTORES -->
+    <script>
+        // Carrega estado e estatísticas iniciais
+        document.addEventListener("DOMContentLoaded", () => {
+            carregarStatus();
+            carregarDropdowns();
+            // Inicia polling a cada 3 segundos
+            setInterval(carregarStatus, 3000);
+        });
+
+        // Adiciona um log no console visual do HTML
+        function addLog(tag, text) {
+            const consoleBox = document.getElementById("console-output");
+            const timeStr = new Date().toLocaleTimeString();
+            
+            let tagClass = "sys";
+            if (tag === "IOT") tagClass = "iot";
+            if (tag === "GEO") tagClass = "geo";
+            if (tag === "DB") tagClass = "db";
+            
+            const line = document.createElement("div");
+            line.className = "log-line";
+            line.innerHTML = `
+                <span class="log-time">[${timeStr}]</span>
+                <span class="log-tag ${tagClass}">${tag}</span>
+                <span class="log-text">${text}</span>
+            `;
+            consoleBox.appendChild(line);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        // Variável de controle para verificar se a van mudou de posição entre as atualizações
+        let ultimaLat = null;
+        let ultimaLng = null;
+
+        // Requisição GET status e estatísticas do servidor
+        function carregarStatus() {
+            fetch('/api/central/status')
+                .then(res => res.json())
+                .then(data => {
+                    const config = data.config;
+                    const stats = data.stats;
+
+                    // Atualiza os toggles checkbox sem disparar o evento onchange
+                    document.getElementById("toggle-geofencing").checked = config.geofencing_ativo;
+                    document.getElementById("toggle-telemetria").checked = config.telemetria_automatica;
+                    document.getElementById("toggle-externa").checked = config.integracao_externa;
+                    document.getElementById("toggle-ia").checked = config.ia_classificador_ativa;
+
+                    // Atualiza estatísticas básicas
+                    document.getElementById("stat-alunos").textContent = stats.total_alunos;
+                    document.getElementById("stat-motoristas").textContent = stats.total_motoristas;
+                    document.getElementById("stat-responsaveis").textContent = stats.total_responsaveis;
+                    document.getElementById("stat-vinculos").textContent = stats.total_vinculos;
+
+                    // Atualiza badges da esteira (pipeline)
+                    atualizarPipelineBadges(config, stats);
+
+                    // Atualiza simulação status
+                    const simStatus = document.getElementById("stat-sim-status");
+                    if (config.telemetria_automatica) {
+                        simStatus.innerHTML = '<span class="status-dot active"></span>Ativa';
+                    } else {
+                        simStatus.innerHTML = '<span class="status-dot"></span>Inativa';
+                    }
+
+                    // Atualiza informações da van
+                    const van = stats.van;
+                    if (van) {
+                        document.getElementById("stat-van-coords").textContent = `${van.latitude.toFixed(5)}, ${van.longitude.toFixed(5)}`;
+                        document.getElementById("stat-van-time").textContent = van.timestamp ? van.timestamp.split(' ')[1] || van.timestamp : '-';
+                        document.getElementById("stat-van-passo").textContent = `${stats.simulador_indice} / ${stats.total_passos_rota}`;
+
+                        // Se mudou de posição, adiciona log
+                        if (van.latitude !== ultimaLat || van.longitude !== ultimaLng) {
+                            ultimaLat = van.latitude;
+                            ultimaLng = van.longitude;
+                            addLog("IOT", `Van na rota: (${van.latitude.toFixed(5)}, ${van.longitude.toFixed(5)}) - Passo ${stats.simulador_indice}`);
+                        }
+                    } else {
+                        document.getElementById("stat-van-coords").textContent = "Nenhuma posição";
+                        document.getElementById("stat-van-time").textContent = "-";
+                        document.getElementById("stat-van-passo").textContent = "-";
+                    }
+
+                    // Atualiza status das ferramentas e conexões
+                    const ferr = stats.ferramentas || {};
+                    
+                    // Helper para formatar status básico (verde se OK/Online/Saudável, vermelho se erro/Inativo/Offline)
+                    const formatStatusValue = (val) => {
+                        if (!val) return '<span class="text-secondary">-</span>';
+                        if (val === 'Saudável' || val === 'Online' || val === 'Ativo' || val === 'Configurado') {
+                            return `<span class="text-success fw-bold">🟢 ${val}</span>`;
+                        }
+                        return `<span class="text-danger fw-bold">🔴 ${val}</span>`;
+                    };
+
+                    // Helper para formatar links
+                    const formatLinkValue = (status, url, label = "Acessar 🔗") => {
+                        if (status === 'Ativo' || status === 'Configurado') {
+                            return `<span class="text-success fw-bold">🟢 ${status}</span> <a href="${url}" target="_blank" class="text-info text-decoration-underline ms-2" style="font-size: 0.8rem;">${label}</a>`;
+                        }
+                        return `<span class="text-danger fw-bold">🔴 Inativo</span>`;
+                    };
+
+                    document.getElementById("stat-ferr-db").innerHTML = formatStatusValue(ferr.db);
+                    document.getElementById("stat-ferr-n8n").innerHTML = formatStatusValue(ferr.n8n);
+                    document.getElementById("stat-ferr-ngrok").innerHTML = formatLinkValue(ferr.ngrok, ferr.ngrok_url);
+                    document.getElementById("stat-ferr-localtunnel").innerHTML = formatLinkValue(ferr.localtunnel, ferr.localtunnel_url);
+                    
+                    // Webhook do telegram pode mostrar updates pendentes se existirem
+                    if (ferr.telegram === 'Configurado') {
+                        let textHtml = `<span class="text-success fw-bold">🟢 ${ferr.telegram}</span>`;
+                        if (ferr.telegram_pending > 0) {
+                            textHtml += ` <span class="badge bg-warning text-dark ms-1" style="font-size: 0.7rem;">${ferr.telegram_pending} pendentes</span>`;
+                        }
+                        textHtml += ` <a href="${ferr.telegram_url}" target="_blank" class="text-info text-decoration-underline ms-2" style="font-size: 0.8rem;">Info Webhook 🔗</a>`;
+                        document.getElementById("stat-ferr-telegram").innerHTML = textHtml;
+                    } else {
+                        document.getElementById("stat-ferr-telegram").innerHTML = formatStatusValue(ferr.telegram);
+                    }
+                })
+                .catch(err => console.error("Erro ao ler status central:", err));
+        }
+
+        // Requisição para alterar toggle de ativação/desativação
+        function toggleComponent(component, value) {
+            fetch('/api/central/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ component, value })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'sucesso') {
+                    const statusStr = value ? 'ATIVADO' : 'DESATIVADO';
+                    addLog("SYS", `Componente "${component}" foi ${statusStr}.`);
+                    carregarStatus();
+                } else {
+                    addLog("SYS", `Erro ao alternar componente: ${data.erro}`);
+                }
+            })
+            .catch(err => {
+                addLog("SYS", `Erro de rede ao alternar toggle.`);
+                console.error(err);
+            });
+        }
+
+        // Abre modal de confirmação para db reset
+        let resetModalInstance = null;
+        function dbReset() {
+            const modalEl = document.getElementById("confirmResetModal");
+            resetModalInstance = new bootstrap.Modal(modalEl);
+            resetModalInstance.show();
+        }
+
+        // Executa o reset do banco
+        function executeDbReset() {
+            if (resetModalInstance) resetModalInstance.hide();
+            addLog("DB", "Iniciando reinicialização de tabelas e injeção do seed...");
+            
+            fetch('/api/central/db-reset', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'sucesso') {
+                        addLog("DB", "Banco de dados recriado do zero com dados de teste!");
+                        ultimaLat = null;
+                        ultimaLng = null;
+                        carregarStatus();
+                    } else {
+                        addLog("DB", `Erro ao resetar: ${data.erro}`);
+                    }
+                })
+                .catch(err => {
+                    addLog("DB", "Erro de conexão ao resetar banco.");
+                    console.error(err);
+                });
+        }
+
+        // Simula um único passo da telemetria da van
+        function simularPasso() {
+            addLog("SYS", "Executando passo de telemetria manual...");
+            fetch('/api/central/simular-passo', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'sucesso') {
+                        const pt = data.ponto;
+                        addLog("IOT", `Van movida manualmente para: (${pt.latitude}, ${pt.longitude}) - Passo ${data.indice}`);
+                        carregarStatus();
+                    } else {
+                        addLog("SYS", `Erro na simulação manual: ${data.erro}`);
+                    }
+                })
+                .catch(err => {
+                    addLog("SYS", "Erro de conexão ao simular passo.");
+                    console.error(err);
+                });
+        }
+
+        // Limpa o histórico e a posição da van
+        function limparHistorico() {
+            addLog("SYS", "Limpando histórico de posições e resets dos alertas dos alunos...");
+            fetch('/api/resetar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_motorista: 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'resetado') {
+                    addLog("SYS", "Histórico e avisos limpos com sucesso para Motorista 1.");
+                    ultimaLat = null;
+                    ultimaLng = null;
+                    carregarStatus();
+                } else {
+                    addLog("SYS", `Erro ao limpar: ${data.erro}`);
+                }
+            })
+            .catch(err => {
+                addLog("SYS", "Erro de conexão ao limpar histórico.");
+                console.error(err);
+            });
+        }
+
+        // --- ESTEIRA DE EXECUÇÃO & MOCK GENERATOR LOGIC ---
+        let isDbInitializing = false;
+        let isNlpInitializing = false;
+
+        function atualizarPipelineBadges(config, stats) {
+            // Passo 1: database.py
+            const badgeDb = document.getElementById("badge-db");
+            if (isDbInitializing) {
+                setStepStatus(badgeDb, "inicializando", "Inicializando");
+            } else if (stats && stats.total_motoristas > 0) {
+                setStepStatus(badgeDb, "funcionando", "Funcionando");
+            } else {
+                setStepStatus(badgeDb, "desativado", "Desativado");
+            }
+
+            // Passo 2: ia_engine.py
+            const badgeIa = document.getElementById("badge-ia");
+            if (isNlpInitializing) {
+                setStepStatus(badgeIa, "inicializando", "Inicializando");
+            } else if (config && config.ia_classificador_ativa) {
+                setStepStatus(badgeIa, "funcionando", "Funcionando");
+            } else {
+                setStepStatus(badgeIa, "desativado", "Desativado");
+            }
+
+            // Passo 3: geofencing.py
+            const badgeGeo = document.getElementById("badge-geofencing");
+            if (config && config.geofencing_ativo) {
+                setStepStatus(badgeGeo, "funcionando", "Funcionando");
+            } else {
+                setStepStatus(badgeGeo, "desativado", "Desativado");
+            }
+
+            // Passo 4: simulador_iot.py
+            const badgeSim = document.getElementById("badge-simulador");
+            if (config && config.telemetria_automatica) {
+                setStepStatus(badgeSim, "funcionando", "Funcionando");
+            } else {
+                setStepStatus(badgeSim, "desativado", "Desativado");
+            }
+        }
+
+        function setStepStatus(badgeEl, statusClass, labelText) {
+            if (!badgeEl) return;
+            badgeEl.className = `pipeline-status-badge ${statusClass}`;
+            const labelEl = badgeEl.querySelector(".badge-label");
+            if (labelEl) labelEl.textContent = labelText;
+        }
+
+        function executarDB() {
+            isDbInitializing = true;
+            const badgeDb = document.getElementById("badge-db");
+            setStepStatus(badgeDb, "inicializando", "Inicializando");
+            addLog("DB", "Esteira acionada: Reiniciando e populando banco SQLite...");
+            
+            fetch('/api/central/db-reset', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    isDbInitializing = false;
+                    if (data.status === 'sucesso') {
+                        addLog("DB", "Esteira: Banco de dados reinicializado com sucesso!");
+                        ultimaLat = null;
+                        ultimaLng = null;
+                        carregarStatus();
+                    } else {
+                        addLog("DB", `Esteira Erro: ${data.erro}`);
+                        carregarStatus();
+                    }
+                })
+                .catch(err => {
+                    isDbInitializing = false;
+                    addLog("DB", "Esteira Erro: Falha ao conectar ao servidor.");
+                    carregarStatus();
+                    console.error(err);
+                });
+        }
+
+        function treinarIA() {
+            isNlpInitializing = true;
+            const badgeIa = document.getElementById("badge-ia");
+            setStepStatus(badgeIa, "inicializando", "Inicializando");
+            addLog("SYS", "Esteira acionada: Iniciando treinamento do modelo NLP local...");
+            
+            fetch('/api/central/retrain-nlp', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    isNlpInitializing = false;
+                    if (data.status === 'sucesso') {
+                        addLog("SYS", "Esteira: Modelo NLP treinado e pronto para uso!");
+                        carregarStatus();
+                    } else {
+                        addLog("SYS", `Esteira Erro NLP: ${data.erro}`);
+                        carregarStatus();
+                    }
+                })
+                .catch(err => {
+                    isNlpInitializing = false;
+                    addLog("SYS", "Esteira Erro: Falha ao retreinar NLP.");
+                    carregarStatus();
+                    console.error(err);
+                });
+        }
+
+        function alternarGeofencingPasso() {
+            const currentChecked = document.getElementById("toggle-geofencing").checked;
+            toggleComponent('geofencing_ativo', !currentChecked);
+        }
+
+        function alternarTelemetriaPasso() {
+            const currentChecked = document.getElementById("toggle-telemetria").checked;
+            toggleComponent('telemetria_automatica', !currentChecked);
+        }
+
+        // Alternador de abas do gerador
+        function switchMockTab(tabId) {
+            document.querySelectorAll(".mock-tab-content").forEach(el => {
+                el.classList.remove("active");
+            });
+            document.querySelectorAll(".mock-tab-btn").forEach(el => {
+                el.classList.remove("active");
+            });
+            
+            document.getElementById(tabId).classList.add("active");
+            if (tabId === "tab-one-click") {
+                document.getElementById("btn-tab-one-click").classList.add("active");
+            } else {
+                document.getElementById("btn-tab-manual").classList.add("active");
+                carregarDropdowns();
+            }
+        }
+
+        // Requisição para carregar dropdowns dinâmicos
+        function carregarDropdowns() {
+            fetch('/api/central/dados-formulario')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'sucesso') {
+                        const selectResp = document.getElementById("manual-aluno-responsavel");
+                        const selectMot = document.getElementById("manual-aluno-motorista");
+                        
+                        // Resguarda valores selecionados
+                        const valResp = selectResp.value;
+                        const valMot = selectMot.value;
+                        
+                        selectResp.innerHTML = '<option value="">Selecione...</option>';
+                        data.responsaveis.forEach(r => {
+                            selectResp.innerHTML += `<option value="${r.id}">${r.nome} (${r.email})</option>`;
+                        });
+                        
+                        selectMot.innerHTML = '<option value="">Selecione...</option>';
+                        data.motoristas.forEach(m => {
+                            selectMot.innerHTML += `<option value="${m.id}">${m.nome} (Placa: ${m.placa_van || 'Sem Placa'})</option>`;
+                        });
+                        
+                        // Restaura valores se ainda válidos
+                        selectResp.value = valResp;
+                        selectMot.value = valMot;
+                    }
+                })
+                .catch(err => console.error("Erro ao carregar dropdowns:", err));
+        }
+
+        // Criar Responsável Manual
+        function criarResponsavelManual() {
+            const nome = document.getElementById("manual-resp-nome").value.trim();
+            const email = document.getElementById("manual-resp-email").value.trim();
+            const telegram = document.getElementById("manual-resp-telegram").value.trim();
+            const whatsapp = document.getElementById("manual-resp-whatsapp").value.trim();
+            
+            if (!nome || !email) {
+                alert("Nome e E-mail são obrigatórios.");
+                return;
+            }
+            
+            fetch('/api/central/criar-responsavel', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email, telegram, whatsapp })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'sucesso') {
+                    addLog("SYS", `Responsável criado com sucesso! ID: ${data.id}`);
+                    document.getElementById("manual-resp-nome").value = "";
+                    document.getElementById("manual-resp-email").value = "";
+                    document.getElementById("manual-resp-telegram").value = "";
+                    document.getElementById("manual-resp-whatsapp").value = "";
+                    carregarStatus();
+                    carregarDropdowns();
+                } else {
+                    alert(`Erro ao criar: ${data.erro}`);
+                }
+            })
+            .catch(err => console.error("Erro ao criar responsável:", err));
+        }
+
+        // Criar Motorista Manual
+        function criarMotoristaManual() {
+            const nome = document.getElementById("manual-mot-nome").value.trim();
+            const email = document.getElementById("manual-mot-email").value.trim();
+            const telefone = document.getElementById("manual-mot-telefone").value.trim();
+            const placa_van = document.getElementById("manual-mot-placa").value.trim();
+            
+            if (!nome || !email || !telefone) {
+                alert("Nome, E-mail e Telefone são obrigatórios.");
+                return;
+            }
+            
+            fetch('/api/central/criar-motorista', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email, telefone, placa_van })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'sucesso') {
+                    addLog("SYS", `Motorista criado com sucesso! ID: ${data.id}`);
+                    document.getElementById("manual-mot-nome").value = "";
+                    document.getElementById("manual-mot-email").value = "";
+                    document.getElementById("manual-mot-telefone").value = "";
+                    document.getElementById("manual-mot-placa").value = "";
+                    carregarStatus();
+                    carregarDropdowns();
+                } else {
+                    alert(`Erro ao criar: ${data.erro}`);
+                }
+            })
+            .catch(err => console.error("Erro ao criar motorista:", err));
+        }
+
+        // Criar Aluno Manual
+        function criarAlunoManual() {
+            const nome = document.getElementById("manual-aluno-nome").value.trim();
+            const endereco = document.getElementById("manual-aluno-endereco").value.trim();
+            const escola = document.getElementById("manual-aluno-escola").value.trim();
+            const id_responsavel = document.getElementById("manual-aluno-responsavel").value;
+            const id_motorista = document.getElementById("manual-aluno-motorista").value;
+            
+            if (!nome || !endereco || !id_responsavel) {
+                alert("Nome, Endereço e Responsável são obrigatórios.");
+                return;
+            }
+            
+            addLog("SYS", `Geocodificando endereço do aluno e criando registro...`);
+            
+            fetch('/api/central/criar-aluno', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nome,
+                    endereco,
+                    escola,
+                    id_responsavel: parseInt(id_responsavel),
+                    id_motorista: id_motorista ? parseInt(id_motorista) : null
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'sucesso') {
+                    addLog("SYS", `Aluno criado com sucesso! ID: ${data.id}`);
+                    document.getElementById("manual-aluno-nome").value = "";
+                    document.getElementById("manual-aluno-endereco").value = "";
+                    document.getElementById("manual-aluno-escola").value = "";
+                    document.getElementById("manual-aluno-responsavel").value = "";
+                    document.getElementById("manual-aluno-motorista").value = "";
+                    carregarStatus();
+                } else {
+                    alert(`Erro ao criar: ${data.erro}`);
+                }
+            })
+            .catch(err => console.error("Erro ao criar aluno:", err));
+        }
+
+        // Gerar Mock 1-Clique Completo
+        function gerarMockCompleto() {
+            addLog("SYS", "Acionando geração automática de kit de testes...");
+            const successBox = document.getElementById("mock-success-box");
+            successBox.style.display = "none";
+            
+            fetch('/api/central/gerar-mock-completo', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'sucesso') {
+                        addLog("SYS", "Kit de testes gerado com sucesso no backend!");
+                        
+                        successBox.innerHTML = `
+                            <div class="text-success fw-bold mb-2">🎉 ${data.mensagem}</div>
+                            <div class="row g-2 text-secondary">
+                                <div class="col-md-4"><strong>🚐 Motorista:</strong><br>${data.motorista.nome}<br>Placa: ${data.motorista.placa} (ID: ${data.motorista.id})</div>
+                                <div class="col-md-4"><strong>👤 Responsável:</strong><br>${data.responsavel.nome}<br>${data.responsavel.email} (ID: ${data.responsavel.id})</div>
+                                <div class="col-md-4"><strong>🎒 Aluno:</strong><br>${data.aluno.nome}<br>Escola: ${data.aluno.escola}<br>Coords: (${data.aluno.lat.toFixed(5)}, ${data.aluno.lng.toFixed(5)})</div>
+                            </div>
+                        `;
+                        successBox.style.display = "block";
+                        
+                        addLog("DB", `Inserido Responsável ID ${data.responsavel.id} e canais de comunicação Telegram/WhatsApp`);
+                        addLog("DB", `Inserido Motorista ID ${data.motorista.id} com Van Placa ${data.motorista.placa}`);
+                        addLog("DB", `Inserido Aluno ID ${data.aluno.id} e Vínculo de Transporte automático confirmado!`);
+                        
+                        carregarStatus();
+                        carregarDropdowns();
+                    } else {
+                        addLog("SYS", `Erro ao gerar kit mock: ${data.erro}`);
+                    }
+                })
+                .catch(err => {
+                    addLog("SYS", "Erro de conexão ao gerar mock.");
+                    console.error(err);
+                });
+        }
+
+        // Bento Card Mouse spotlight movement logic
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+
+    <!-- Script de Animação de Grade Isometrica (IsoLevelWarp) -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('login-iso-canvas');
+            const container = document.body;
+            if (!canvas || !container) return;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            
+            const density = 40;
+            const speed = 0.8;
+            const color = "59, 130, 246"; // RGB do accent-blue
+            
+            let gridGap = density;
+            let rows = Math.ceil(height / gridGap) + 5;
+            let cols = Math.ceil(width / gridGap) + 5;
+            
+            const mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000 };
+            let time = 0;
+            let animationFrameId;
+
+            const resize = () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                rows = Math.ceil(height / gridGap) + 5;
+                cols = Math.ceil(width / gridGap) + 5;
+            };
+
+            const handleMouseMove = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.targetX = e.clientX - rect.left;
+                mouse.targetY = e.clientY - rect.top;
+            };
+
+            const handleMouseLeave = () => {
+                mouse.targetX = -1000;
+                mouse.targetY = -1000;
+            };
+
+            const smoothMix = (a, b, t) => a + (b - a) * t;
+
+            const draw = () => {
+                ctx.clearRect(0, 0, width, height);
+                
+                mouse.x = smoothMix(mouse.x, mouse.targetX, 0.1);
+                mouse.y = smoothMix(mouse.y, mouse.targetY, 0.1);
+                time += 0.01 * speed;
+
+                ctx.beginPath();
+                
+                for (let y = 0; y <= rows; y++) {
+                    let isFirst = true;
+
+                    for (let x = 0; x <= cols; x++) {
+                        const baseX = (x * gridGap) - (gridGap * 2);
+                        const baseY = (y * gridGap) - (gridGap * 2);
+
+                        const wave = Math.sin(x * 0.2 + time) * Math.cos(y * 0.2 + time) * 15;
+                        
+                        const dx = baseX - mouse.x;
+                        const dy = baseY - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = 300;
+                        
+                        const force = Math.max(0, (maxDist - dist) / maxDist);
+                        const interactionY = -(force * force) * 80;
+
+                        const finalX = baseX;
+                        const finalY = baseY + wave + interactionY;
+
+                        if (isFirst) {
+                            ctx.moveTo(finalX, finalY);
+                            isFirst = false;
+                        } else {
+                            ctx.lineTo(finalX, finalY);
+                        }
+                    }
+                }
+
+                const gradient = ctx.createLinearGradient(0, 0, width, height);
+                gradient.addColorStop(0, `rgba(${color}, 0)`);
+                gradient.addColorStop(0.5, `rgba(${color}, 0.15)`);
+                gradient.addColorStop(1, `rgba(${color}, 0)`);
+
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                animationFrameId = requestAnimationFrame(draw);
+            };
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseleave', handleMouseLeave);
+            
+            resize();
+            draw();
+        })();
+    </script>
+
+    <!-- --- CONTROLE DE TEMA CLARO / ESCURO --- -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function aplicarTema(tema) {
+            if (tema === 'light') {
+                document.body.classList.add('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '☀️';
+            } else {
+                document.body.classList.remove('light-mode');
+                if (themeToggleBtn) themeToggleBtn.textContent = '🌙';
+            }
+        }
+
+        // Carrega tema salvo
+        const temaSalvo = localStorage.getItem('theme') || 'dark';
+        aplicarTema(temaSalvo);
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                const novoTema = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', novoTema);
+                aplicarTema(novoTema);
+            });
+        }
+    </script>
+
+</body>
+</html>

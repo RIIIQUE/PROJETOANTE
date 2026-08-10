@@ -1,0 +1,56 @@
+# ==========================================
+# ANTE - Automação de Notificação de Transporte Escolar
+# Git Ignore File
+# ==========================================
+
+# 1. Ambientes e Segredos
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# 2. Bancos de Dados Locais e Runtime State
+*.db
+*.sqlite
+*.sqlite3
+database.db
+ante.db
+backend/database.db
+ante/ante.db
+
+# 3. Binários, Executáveis e Ferramentas Locais
+*.exe
+ngrok.exe
+
+# 4. Dependências do Node.js / n8n
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 5. Python e Ambientes Virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 6. Pastas de Backup / Duplicadas
+projeto ante - Copia/
+
+# 7. Configurações de IDEs e SO
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

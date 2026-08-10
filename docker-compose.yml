@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # --- Flask Backend ---
+  backend:
+    build: .
+    container_name: ante_backend
+    expose:
+      - "5000"
+    volumes:
+      # Mantém o banco SQLite persistente no host local
+      - ./backend/database.db:/app/backend/database.db
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    restart: always
+    depends_on:
+      - n8n
+
+  # --- n8n Engine ---
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: ante_n8n
+    expose:
+      - "5678"
+    volumes:
+      # Mantém as credenciais e workflows do n8n persistentes no host local
+      - n8n_data:/home/node/.n8n
+    environment:
+      - N8N_HOST=n8n.seu-dominio.com  # <-- Mudar para seu subdomínio do n8n
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://n8n.seu-dominio.com/  # <-- Mudar para seu subdomínio do n8n
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+    restart: always
+
+  # --- Caddy Reverse Proxy & SSL Automático ---
+  caddy:
+    image: caddy:latest
+    container_name: ante_proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: always
+    depends_on:
+      - backend
+      - n8n
+
+volumes:
+  n8n_data:
+  caddy_data:
+  caddy_config:

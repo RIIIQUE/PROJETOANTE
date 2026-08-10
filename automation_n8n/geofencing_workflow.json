@@ -1,0 +1,75 @@
+{
+  "name": "ANTE - Alertas de Geofencing (Notificações Proativas)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "alerta_van",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-alerta-trigger",
+      "name": "Webhook Geofencing Alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $json.canais_contato[0].identificador }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.mensagem_formatada ? $json.mensagem_formatada : '🚐 <b>ALERTA ANTE</b>\\n\\nA van de <b>' + $json.nome + '</b> está se aproximando!\\n📍 Distância: <b>' + $json.distancia_km + ' km</b>\\n⏱️ Tempo estimado: <b>' + $json.tempo_minutos + ' min</b>\\n\\n🗺️ <a href=\"http://localhost:5000/mapa\">Acompanhar em tempo real</a>' }}"
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        260,
+        240
+      ],
+      "id": "telegram-send-alert",
+      "name": "Enviar Alerta Telegram"
+    }
+  ],
+  "connections": {
+    "Webhook Geofencing Alert": {
+      "main": [
+        [
+          {
+            "node": "Enviar Alerta Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "f1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
+  "activeVersionId": null,
+  "active": true
+}

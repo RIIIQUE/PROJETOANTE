@@ -1,0 +1,446 @@
+{
+  "name": "ANTE - Chatbot Cognitivo & Atendimento Reativo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram-mensagem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "name": "Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extrai a mensagem, lidando tanto com lista (polling) quanto com objeto unico (webhook)\nlet updates = [];\nconst data = $input.first().json;\nif (data.result && Array.isArray(data.result)) {\n  updates = data.result;\n} else if (data.update_id) {\n  updates = [data];\n} else if (data.body && data.body.update_id) {\n  updates = [data.body];\n} else if (data.body && data.body.message) {\n  updates = [data.body];\n} else {\n  updates = [data];\n}\n\nreturn updates\n  .filter(u => u.message && u.message.text)\n  .map(u => ({\n    json: {\n      update_id: u.update_id || 0,\n      chat_id: u.message.chat.id,\n      message_text: u.message.text,\n      from_name: u.message.from?.first_name || 'Usuário'\n    }\n  }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        240
+      ],
+      "name": "Extrair Mensagens"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/nlp/classificar",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "texto",
+              "value": "={{ $json.message_text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        420,
+        240
+      ],
+      "name": "IA Local Flask (TF-IDF)"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.intencao }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "ConsultarChegada"
+            },
+            {
+              "value2": "CadastrarAluno",
+              "output": 1
+            },
+            {
+              "value2": "SolicitarAcompanhamento",
+              "output": 2
+            },
+            {
+              "value2": "Saudacao",
+              "output": 3
+            },
+            {
+              "value2": "Ajuda",
+              "output": 3
+            },
+            {
+              "value2": "None",
+              "output": 4
+            },
+            {
+              "value2": "problemas",
+              "output": 4
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        660,
+        240
+      ],
+      "name": "Switch Intents"
+    },
+    {
+      "parameters": {
+        "url": "=http://127.0.0.1:5000/api/alunos?id_motorista=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        900,
+        60
+      ],
+      "name": "Buscar Distancia"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Mensagens').item.json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "=Olá {{ $('Extrair Mensagens').item.json.from_name }}! 📍 Acompanhe o trajeto em tempo real pelo <a href='https://casino-slinky-swore.ngrok-free.dev/mapa'><b>Mapa de Monitoramento</b></a>.\n\n🚐 A van está a <b>{{ $json.distancia_km }} km</b> da residência de <b>{{ $json.nome }}</b>."
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1120,
+        60
+      ],
+      "name": "Responder Chegada"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Mensagens').item.json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "👋 Olá! Seja muito bem-vindo! Para cadastrar o seu filho, acesse o <a href='https://casino-slinky-swore.ngrok-free.dev/cadastro'><b>Formulário de Cadastro</b></a> para começar."
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1120,
+        200
+      ],
+      "name": "Responder Cadastro"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5000/api/vinculos/solicitar",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id_aluno",
+              "value": "1"
+            },
+            {
+              "name": "id_motorista",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        900,
+        360
+      ],
+      "name": "Solicitar Vinculo API"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Mensagens').item.json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "=[SISTEMA ANTE] Solicitação de acompanhamento criada!\nToken: <b>{{ $json.token }}</b>\nConfirmar: <a href='{{ $env.NGROK_URL || \"http://localhost:5000\" }}/api/vinculos/confirmar?token={{ $json.token }}'><b>Confirmar Acompanhamento</b></a>"
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1120,
+        360
+      ],
+      "name": "Responder Vinculo"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Mensagens').item.json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "=Ola {{ $('Extrair Mensagens').item.json.from_name }}! Bem-vindo ao Sistema ANTE de transporte escolar!\n\nPosso te ajudar com:\n1. Onde esta a van? (ex: \"onde ta a van?\")\n2. Cadastrar filho (ex: \"quero cadastrar meu filho\")\n3. Solicitar acompanhamento (ex: \"quero acompanhar a van\")\n\nComo posso te ajudar?"
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        900,
+        500
+      ],
+      "name": "Responder Saudacao"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8215592047:AAGK_RM4PlWtjfyFHLzIh5ilIpas4PXRkkc/sendMessage",
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $('Extrair Mensagens').item.json.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "Nao entendi bem o que voce quis dizer. Tente:\n\n- \"onde esta a van?\"\n- \"quero cadastrar meu filho\"\n- \"quero acompanhar a van\"\n- \"bom dia\" (para ver o menu)"
+            },
+            {
+              "name": "parse_mode",
+              "value": "HTML"
+            }
+          ]
+        },
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Connection",
+              "value": "close"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        900,
+        640
+      ],
+      "name": "Responder Default (None)"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extrair Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair Mensagens": {
+      "main": [
+        [
+          {
+            "node": "IA Local Flask (TF-IDF)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA Local Flask (TF-IDF)": {
+      "main": [
+        [
+          {
+            "node": "Switch Intents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Intents": {
+      "main": [
+        [
+          {
+            "node": "Buscar Distancia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Cadastro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Solicitar Vinculo API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Saudacao",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Default (None)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Distancia": {
+      "main": [
+        [
+          {
+            "node": "Responder Chegada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solicitar Vinculo API": {
+      "main": [
+        [
+          {
+            "node": "Responder Vinculo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {}
+}
